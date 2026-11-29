@@ -1,0 +1,2821 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="My Road · 나만의 선택과목 설계하기">
+  <meta name="theme-color" content="#faf8ef">
+  <meta name="referrer" content="no-referrer">
+  <title>My Road · 나만의 선택과목 설계하기</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css" media="print" onload="this.media='all'">
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px Pretendard, "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+      --page: #faf8ef; --card: #fffdf7; --mint: #e8f0df; --ink: #222b21; --muted: #52614e;
+      --line: #dce3d4; --green: #2e5b40; --green-dark: #244832; --lavender: #eee6f6;
+      --danger: #944034; --radius: 23px; --gutter: clamp(14px, 3.3vw, 46px);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--page); color: var(--ink); word-break: keep-all; }
+    button, input, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    a { color: var(--green); }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { letter-spacing: -.048em; line-height: 1.14; }
+    p { line-height: 1.5; }
+    :focus-visible { outline: 3px solid #6a45a0; outline-offset: 3px; }
+    .icon { display: block; width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .small, .muted { color: var(--muted); }
+    .small { font-size: .83rem; }
+    .clip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    .inline { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .spread { justify-content: space-between; }
+    .stack { display: grid; gap: 10px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px;
+      padding: 7px 13px; border: 1px solid var(--line); border-radius: 12px; color: var(--green);
+      background: var(--card); font-weight: 750; text-align: center; text-decoration: none;
+      transition: background 160ms, transform 160ms;
+    }
+    .button .icon { width: 17px; height: 17px; }
+    .button:hover:not(:disabled) { background: var(--mint); }
+    .button:active:not(:disabled) { transform: scale(.983); }
+    .button:disabled { opacity: .55; }
+    .primary { color: #fffdf4; background: var(--green); border-color: var(--green); }
+    .primary:hover:not(:disabled) { background: var(--green-dark); }
+    .quiet { background: transparent; border-color: transparent; }
+    .danger { color: var(--danger); }
+    .danger:hover:not(:disabled) { background: #faebe4; }
+    .wide { width: 100%; }
+    .square { width: 44px; padding: 0; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; flex: none; min-width: 0; }
+    .brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--green); color: #fff; box-shadow: inset 0 1px 0 #ffffff48; }
+    .brand-name { font-size: 1.4rem; font-weight: 850; line-height: 1; letter-spacing: -.061em; white-space: nowrap; }
+    .brand-caption { margin-inline-start: 8px; font-size: .8rem; font-weight: 660; color: var(--muted); }
+    .site-credit { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 6px; padding: 6px 4px; border-top: 1px solid #cfd8c5; color: #485a43; font-size: .78rem; line-height: 1.45; font-weight: 650; text-align: center; }
+    .site-credit .icon { width: 14px; height: 14px; }
+    .chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 8px; background: var(--mint); color: var(--green); font-size: .74rem; font-weight: 730; }
+    .chip.lavender { background: var(--lavender); color: #5e3e82; }
+    .chip .icon { width: 14px; height: 14px; }
+    .field { display: grid; gap: 4px; min-width: 0; font-size: .87rem; font-weight: 740; }
+    .field small { color: var(--muted); font-weight: 550; }
+    .input { appearance: none; display: block; width: 100%; min-width: 0; min-height: 44px; padding: 9px 11px; border: 1px solid #cdd9c5; border-radius: 11px; background: #fffef9; color: var(--ink); font-size: 1rem; font-weight: 540; line-height: 1.25; }
+    .input::placeholder { color: #667664; opacity: 1; }
+    .input:focus { border-color: var(--green); outline: 2px solid #5581605c; outline-offset: 1px; }
+    textarea.input { resize: none; min-height: 68px; scrollbar-width: thin; scrollbar-color: #b7c9ae transparent; }
+    .input:disabled { background: #eff1e9; color: #667664; opacity: 1; }
+    .input[aria-invalid="true"] { border-color: var(--danger); }
+    .picker { text-align: start; }
+    .picker-trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: start; }
+    .picker-trigger:where(:hover, [aria-expanded="true"]):not(:disabled) { border-color: #91ab87; background: #f5f8ef; }
+    .picker-trigger[aria-expanded="true"] { box-shadow: 0 0 0 2px #55816030; }
+    .picker-trigger > .icon { width: 17px; height: 17px; color: var(--green); transition: transform 160ms; }
+    .picker-trigger[aria-expanded="true"] > .icon:has(use[href="#i-chevron"]) { transform: rotate(180deg); }
+    .picker-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .picker-popup {
+      position: fixed; z-index: 12; display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 6px;
+      border: 1px solid #b9cdb0; border-radius: 15px; background: #fffdf6; color: var(--ink);
+      box-shadow: 0 14px 33px #263d2b2c, 0 2px 7px #263d2b12; text-align: start;
+    }
+    .picker-options { position: relative; display: grid; gap: 3px; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b7c9ae transparent; }
+    .picker-option { display: flex; align-items: center; justify-content: space-between; gap: 7px; width: 100%; min-height: 44px; padding: 6px 9px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--ink); font-size: .91rem; text-align: start; }
+    .picker-option span { overflow-wrap: anywhere; }
+    .picker-option[aria-selected="true"] { border-color: #d3e1ca; background: #edf4e6; color: var(--green-dark); font-weight: 750; }
+    .picker-option:is(.is-active, :hover):not(:disabled) { background: #dcead4; color: var(--green-dark); }
+    .picker-option:disabled { color: #737d6e; }
+    .picker-option .icon { width: 16px; height: 16px; color: var(--green); }
+    .picker-option .small { display: block; margin-top: 3px; font-size: .73rem; font-weight: 550; }
+    .picker-empty { padding: 8px 9px 10px; font-size: .84rem; color: var(--muted); }
+    .search-field { position: relative; }
+    .search-field > .icon { position: absolute; inset: 0 auto 0 10px; width: 17px; height: 17px; margin-block: auto; color: var(--green); pointer-events: none; }
+    .search-field > .input { padding-inline-start: 33px; }
+    .two-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .form-error { color: var(--danger); font-size: .82rem; font-weight: 670; line-height: 1.4; }
+    .form-error:empty { display: none; }
+    .field-check { position: relative; display: flex; align-items: center; min-height: 44px; gap: 9px; padding: 6px 9px; border: 1px solid #e3e9dc; border-radius: 10px; background: #f8faf4; font-weight: 670; cursor: pointer; }
+    .field-check:has(:checked) { border-color: #bfd3b4; background: #eef5e8; }
+    .check-mark { display: grid; place-items: center; flex: none; width: 21px; height: 21px; border: 1px solid #96ad8e; border-radius: 6px; background: #fffdf6; color: transparent; }
+    .check-mark .icon { width: 15px; height: 15px; }
+    .field-check input:checked + .check-mark { border-color: var(--green); background: var(--green); color: #fff; }
+    .field-check input:focus-visible + .check-mark { outline: 3px solid #6a45a0; outline-offset: 2px; }
+    .stepper { display: grid; grid-template-columns: 37px minmax(0, 1fr) 37px; align-items: stretch; border: 1px solid #cdd9c5; border-radius: 11px; background: #fffef9; }
+    .stepper .input { appearance: textfield; border: 0; padding-inline: 2px; text-align: center; }
+    .stepper .input::-webkit-inner-spin-button, .stepper .input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+    .stepper:has(.input[aria-invalid="true"]) { border-color: var(--danger); }
+    .stepper .button { min-width: 0; border: 0; border-radius: 10px; padding: 0; background: #eff5e9; }
+    .stepper .button:hover { background: #dcead4; }
+    .disclosure { display: flex; align-items: center; gap: 7px; width: fit-content; min-height: 40px; cursor: pointer; list-style: none; font-weight: 720; }
+    .disclosure::-webkit-details-marker { display: none; }
+    .disclosure .icon { width: 15px; height: 15px; transition: transform 160ms; }
+    details[open] > .disclosure .icon { transform: rotate(180deg); }
+
+    .landing { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; width: min(1280px, 100%); min-height: 100svh; min-height: 100dvh; margin: auto; padding: clamp(12px, 4vh, 37px) var(--gutter) max(9px, env(safe-area-inset-bottom)); }
+    .landing-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 47px; }
+    .landing-header .button { flex: none; }
+    .landing-main { display: grid; grid-template-columns: minmax(280px, .9fr) minmax(0, 1.1fr); gap: clamp(18px, 4.2vw, 67px); }
+    .entry { display: grid; align-content: center; justify-items: start; gap: clamp(14px, 3.6vh, 30px); padding: 7px 0 10px 6px; }
+    .entry h1 { font-size: clamp(2.55rem, 5.2vw, 5rem); line-height: 1.07; font-weight: 850; letter-spacing: -.067em; }
+    .entry h1 span { display: block; color: var(--green); }
+    .entry-button { width: min(100%, 290px); min-height: 58px; justify-content: space-between; padding-inline: 18px; font-size: 1.12rem; }
+    .art-panel { position: relative; display: grid; place-items: center; min-height: 0; overflow: hidden; isolation: isolate; border: 1px solid #dce4cf; border-radius: clamp(22px, 3.2vw, 38px); background: radial-gradient(ellipse at 52% 28%, #f5f8e7, #e7eed8 52%, #d7e2c5); }
+    .art-panel::before { content: ""; position: absolute; z-index: -1; width: 113%; height: 78%; border: 1px dashed #9bae8ab3; border-radius: 50%; transform: rotate(-30deg); box-shadow: 0 0 0 29px #f5f9e84d, 0 0 0 56px #f5f9e82c; }
+    .road-art { display: block; width: min(92%, 550px, 67vh); height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 14px 15px #32432b2c); animation: drift 7s ease-in-out infinite; }
+    @keyframes drift { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-7px); } }
+
+    .teacher { display: grid; grid-template-columns: 186px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: 100svh; height: 100dvh; width: min(1600px, 100%); margin: auto; gap: 12px 17px; padding: 13px var(--gutter) max(8px, env(safe-area-inset-bottom)); }
+    .teacher-live { grid-template-columns: minmax(0, 1fr); }
+    .teacher-header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; min-height: 46px; gap: 9px; }
+    .teacher-nav { display: flex; flex-direction: column; gap: 6px; padding: 12px 9px; border-radius: var(--radius); background: #edf1e5; }
+    .teacher-nav .button { justify-content: start; border-color: transparent; background: transparent; color: var(--ink); white-space: nowrap; }
+    .teacher-nav .button[aria-current], .teacher-nav .button:hover { background: var(--card); color: var(--green); border-color: var(--line); }
+    .desk { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; min-height: 0; min-width: 0; }
+    .desk-head { display: flex; align-items: end; justify-content: space-between; gap: 8px; min-height: 52px; }
+    .desk-head h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: clamp(1.48rem, 3vw, 2.27rem); font-weight: 845; }
+    .desk-body, .student-body { min-height: 0; min-width: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #cbd7c4 transparent; }
+    .panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); padding: clamp(12px, 1.8vw, 20px); min-width: 0; }
+    .panel h2 { font-size: 1.13rem; }
+    .empty { display: grid; place-items: center; align-content: center; gap: 10px; text-align: center; min-height: min(250px, 43dvh); }
+    .empty h2 { font-size: 1.27rem; }
+    .empty .icon { width: 27px; height: 27px; color: var(--green); }
+    .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .metric { display: grid; gap: 3px; padding: 10px; background: var(--mint); border-radius: 11px; color: var(--green); }
+    .metric strong { font-size: 1.37rem; font-weight: 835; line-height: 1; }
+    .list { display: grid; gap: 6px; }
+    .item { display: flex; align-items: center; justify-content: space-between; gap: 7px; min-width: 0; min-height: 50px; padding: 7px 10px; background: #f3f5eb; border: 1px solid var(--line); border-radius: 11px; }
+    .item > :first-child { min-width: 0; }
+    .item-text { display: grid; gap: 3px; min-width: 0; }
+    .archive-actions { flex: none; }
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+    .template { display: grid; gap: 9px; min-width: 0; }
+    .template h2 { overflow-wrap: anywhere; }
+    .template > .chip, .template-default .chip { justify-self: start; }
+    .template-default { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr .95fr; align-items: center; gap: clamp(14px, 3vw, 36px); background: linear-gradient(112deg, #fffdf6 28%, #e9f0e0); }
+    .template-default h2 { font-size: clamp(1.16rem, 2.35vw, 1.95rem); }
+    .default-semesters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .default-semesters .button { display: grid; justify-items: start; justify-content: stretch; gap: 3px; min-height: 57px; padding: 6px 8px; text-align: start; font-size: .78rem; background: #fcfef6bc; }
+    .default-semesters .small { font-size: .71rem; font-weight: 570; }
+    .editor-meta { display: grid; grid-template-columns: 1.6fr 1fr; gap: 9px; }
+    .teacher .segment { max-width: 600px; }
+    .class-settings { max-width: 620px; gap: 12px; }
+    .room { display: grid; grid-template-columns: minmax(230px, .9fr) minmax(0, 1.2fr); grid-template-rows: minmax(0, 1fr); height: 100%; gap: 10px; align-items: start; }
+    .roster-groups { display: grid; gap: 15px; }
+    .roster-group { display: grid; gap: 6px; min-width: 0; }
+    .roster-group h3 { display: flex; align-items: center; gap: 7px; font-size: .98rem; }
+    .roster-group h3 .icon { width: 18px; height: 18px; }
+    .roster-group .item .button { flex: none; min-height: 38px; font-size: .83rem; }
+    .roster-volunteers h3 { color: var(--green-dark); }
+    .roster-volunteers .item { background: #edf4e6; border-color: #c9dbc1; }
+    .qr-panel { display: grid; justify-items: center; gap: 8px; text-align: center; }
+    .qr-image { width: min(100%, 220px, 33vh); height: auto; aspect-ratio: 1; image-rendering: pixelated; border-radius: 10px; }
+    .stack.paged, .stage.paged { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+    .paged > * { flex: none; }
+    .paged > .page-items { flex: 1 1 0; min-height: 0; min-width: 0; align-content: start; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #cbd7c4 transparent; }
+    .pagination { display: grid; grid-template-columns: 38px 64px 38px; justify-content: center; align-items: center; gap: 7px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pagination .button { min-height: 38px; width: 38px; padding: 0; }
+
+    .student { width: min(100%, 540px); height: 100svh; height: min(100dvh, var(--visual-height, 100dvh)); margin-inline: auto; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+    .student.scroll-view { display: flex; flex-direction: column; height: auto; min-height: 100svh; min-height: 100dvh; }
+    .scroll-view .student-body { display: flex; flex-direction: column; flex: 1 0 auto; overflow: visible; }
+    .scroll-view .stage { flex: 1 0 auto; min-height: 0; }
+    .student .site-credit { padding-block: 5px max(5px, env(safe-area-inset-bottom)); font-size: .73rem; }
+    .student-header { padding-block-start: max(6px, env(safe-area-inset-top)); display: grid; gap: 7px; padding-block-end: 7px; }
+    .student-brand { display: flex; align-items: center; justify-content: space-between; min-height: 36px; gap: 7px; }
+    .student-brand .brand-mark { width: 32px; height: 32px; border-radius: 10px; }
+    .student-brand .brand-name { font-size: 1.17rem; }
+    .student-brand .icon { width: 18px; }
+    .student-brand .small { max-width: 57%; text-align: end; font-size: .75rem; font-weight: 670; }
+    .journey { display: grid; gap: 4px; }
+    .track { height: 4px; border-radius: 999px; background: #dfe8d8; overflow: hidden; }
+    .track > span { display: block; height: 100%; border-radius: inherit; background: #527957; transition: width 210ms; }
+    .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+    .step { display: grid; place-items: center; gap: 1px; min-height: 44px; padding: 3px 1px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); font-size: .72rem; font-weight: 740; }
+    .step .icon { width: 14px; height: 14px; }
+    .step[aria-current] { color: var(--green); border-color: #d1dfc7; background: var(--mint); }
+    .step:disabled { color: #707b6b; }
+    .step.is-done .icon { color: #407146; }
+    .stage { display: grid; align-content: start; gap: clamp(6px, 1.3vh, 11px); min-height: 100%; padding: clamp(10px, 1.8vh, 16px); border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+    .stage h1 { font-size: clamp(1.28rem, 5.5vw, 1.72rem); font-weight: 845; }
+    .stage h2 { font-size: 1.01rem; font-weight: 800; }
+    .stage .small { font-size: .78rem; }
+    .stage-title { display: grid; gap: 4px; }
+    .stage-join { align-content: center; text-align: center; justify-items: center; gap: 10px; }
+    .stage-join .road-art { width: min(66%, 204px, 26dvh); }
+    .stage-join .field { max-width: 320px; text-align: start; width: 100%; }
+    .stage-join .small { max-width: 27em; }
+    .student-actions { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: center; padding-block: 7px 6px; background: var(--page); }
+    .scroll-view .student-actions { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+    .scroll-view:has(.elective-navigator, .result-groups) .student-actions { position: sticky; bottom: 0; z-index: 3; }
+    .scroll-view .student-actions .form-error { grid-column: 1 / -1; }
+    .student-actions .button { min-height: 47px; }
+    .student-actions .button:only-child { grid-column: 1 / -1; }
+    .student-form { display: grid; gap: 7px; }
+    .career-answer { display: grid; gap: 5px; }
+    #career-form textarea { min-height: 58px; }
+
+    .segment { display: grid; grid-template-columns: repeat(var(--count, 2), minmax(0, 1fr)); gap: 3px; padding: 3px; border-radius: 10px; background: #eef2e8; }
+    .segment .button { min-height: 37px; padding: 3px 1px; border-radius: 7px; border-color: transparent; background: transparent; font-size: .8rem; white-space: nowrap; }
+    .segment .button[aria-current] { background: var(--card); border-color: #dce5d4; color: var(--green); }
+    .segment .button.is-done::after { content: "✓"; font-size: .65rem; }
+    .course-heading { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .course-heading .chip { flex: none; }
+    .scroll-view :is(.required-navigator, .elective-navigator) { position: sticky; top: env(safe-area-inset-top); z-index: 2; }
+    .elective-navigator { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(86px, 1fr); gap: 5px; padding-block: 4px; background: var(--card); overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; scrollbar-color: #cbd7c4 transparent; }
+    .elective-nav-item { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 3px; gap: 3px; min-width: 0; padding: 5px 6px; background: #f7f9f1; font-size: .75rem; }
+    .elective-nav-item[aria-current] { border-color: #96b48d; background: var(--mint); }
+    .elective-nav-item:focus-visible { outline-offset: -2px; }
+    .elective-nav-item .nav-name { display: flex; justify-content: center; align-items: center; gap: 3px; min-width: 0; }
+    .elective-nav-item .nav-name .icon { width: 12px; height: 12px; color: var(--green); }
+    .elective-nav-item:not([data-complete]) .nav-name .icon { display: none; }
+    .elective-nav-item .nav-status { font-size: .7rem; font-weight: 650; white-space: nowrap; }
+    .elective-nav-item .nav-track { height: 3px; overflow: hidden; border-radius: 99px; background: #d7e3d0; }
+    .elective-nav-item .nav-track > span { display: block; height: 100%; border-radius: inherit; background: #578160; transition: width 160ms; }
+    .course-list { display: grid; gap: 6px; }
+    .course-list .button { scroll-margin-block: 64px; }
+    .course-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; min-height: 49px; background: #fbfcf6; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .course-row.is-picked { background: var(--mint); border-color: #a2bd98; }
+    .course-row:has(> [aria-pressed="false"]:disabled) { background: #f0f1ef; border-color: #dde0da; }
+    .course-row .button { justify-content: start; min-width: 0; min-height: 46px; padding: 4px 8px; border: 0; border-radius: 0; background: transparent; text-align: start; }
+    .course-row [aria-pressed="false"]:disabled { color: #656b65; opacity: 1; cursor: default; }
+    .course-row .button.square { justify-content: center; width: 100%; padding: 0; }
+    .course-row .button:focus-visible { outline-offset: -3px; }
+    .course-row .button strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: .93rem; line-height: 1.18; }
+    .course-choice-icon { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid #a3b79b; border-radius: 6px; color: var(--green); flex: none; }
+    .course-choice-icon .icon { width: 14px; height: 14px; }
+    .course-row:not(.is-required, .is-picked) .course-choice-icon .icon { display: none; }
+    .course-row .small { white-space: nowrap; margin-inline-start: auto; }
+    .course-row.is-picked .course-choice-icon { background: var(--green); border-color: var(--green); color: white; }
+    .course-row.is-required .course-choice-icon { border: 0; background: #edf0e7; }
+    .course-row [aria-pressed="false"]:disabled .course-choice-icon { background: #e9ebe7; border-color: #aeb4ab; }
+    .result-groups { display: grid; gap: 7px; }
+    .result-group { border: 1px solid var(--line); border-radius: 12px; background: #f8faf3; }
+    .result-group > .disclosure { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; width: 100%; min-height: 51px; padding: 8px 10px; border-radius: 11px; color: var(--green); overflow-wrap: anywhere; scroll-margin-bottom: 64px; }
+    .result-group[open] > .disclosure { border-radius: 11px 11px 0 0; background: var(--mint); }
+    .result-group > .disclosure:focus-visible { outline-offset: -3px; }
+    .result-course-list { margin: 0; padding: 0 10px; list-style: none; }
+    .result-course-list li { display: grid; gap: 2px; padding-block: 8px; overflow-wrap: anywhere; }
+    .result-course-list li + li { border-top: 1px solid var(--line); }
+    .result-course-title { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .result-course-title strong { min-width: 0; }
+    .result-highlight-key { display: flex; flex-wrap: wrap; gap: 5px 12px; }
+    .result-course-name, .highlight-related, .highlight-reflected { color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    .result-course-list [data-match="related"] .result-course-name, .highlight-related { background: linear-gradient(transparent 30%, #ffe576 30% 92%, transparent 92%); }
+    .result-course-list [data-match="reflected"] .result-course-name, .highlight-reflected { background: linear-gradient(transparent 30%, #addcff 30% 92%, transparent 92%); }
+    .result-reflected-badge { flex: none; padding: 3px 7px; border: 1px solid #b6d9f3; border-radius: 7px; background: #e5f3ff; color: #214f76; font-size: .7rem; font-weight: 800; }
+    .result-course-list li:not([data-match="reflected"]) .result-reflected-badge, .result-course-list li:not([data-match="related"]) .result-related-label { display: none; }
+    .result-card { display: grid; gap: 3px; padding: 8px 9px; border-radius: 10px; background: #f3f6ee; overflow-wrap: anywhere; }
+    .mission { padding: 10px; border-radius: 12px; background: var(--mint); overflow-wrap: anywhere; }
+    .mission p { white-space: pre-wrap; }
+    .mission-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+    .status-screen { display: grid; grid-template-rows: 1fr auto; width: min(100%, 540px); min-height: 100dvh; margin-inline: auto; padding-inline: 12px; padding-bottom: max(5px, env(safe-area-inset-bottom)); }
+    .status-view { display: grid; align-content: center; justify-items: center; padding: 25px; text-align: center; gap: 11px; }
+    .status-view p { max-width: 30em; }
+
+    dialog { overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b7c9ae transparent; width: min(560px, calc(100% - 25px)); max-height: min(84dvh, 750px); padding: 17px; border: 1px solid var(--line); border-radius: 19px; background: var(--card); color: var(--ink); box-shadow: 0 24px 70px #26302136; }
+    dialog::backdrop { background: #202e23a1; backdrop-filter: blur(4px); }
+    .dialog-head { position: sticky; top: -17px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 3px 0 8px; background: var(--card); }
+    .dialog-head h2 { font-size: 1.32rem; }
+    .dialog-footer { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+    .course-editor-columns, .course-editor-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 50px; align-items: center; gap: 7px; }
+    .course-editor-columns { padding-inline: 2px; font-weight: 740; }
+    .course-editor-columns span:nth-child(2) { text-align: center; }
+    .course-editor-list { display: grid; gap: 7px; }
+    .course-editor-row .input, .course-editor-row .button { scroll-margin-block: 70px; }
+    .course-editor-row input[type="number"] { appearance: textfield; padding-inline: 3px; text-align: center; }
+    .course-editor-row input[type="number"]::-webkit-inner-spin-button { appearance: none; }
+    .course-editor-row .button { padding-inline: 4px; font-size: .86rem; }
+    .course-editor-actions { position: sticky; bottom: 0; z-index: 1; margin-top: 0; padding-top: 8px; border-top: 1px solid var(--line); background: var(--card); box-shadow: 0 17px var(--card); }
+    .course-editor-actions .form-error { flex-basis: 100%; }
+    .course-editor-actions .button { padding-inline: 10px; }
+    .course-editor-actions [data-action="append-subject"] { margin-inline-end: auto; }
+    dialog:has(.student-result-dialog) { width: min(440px, calc(100% - 25px)); }
+    dialog:has(.student-result-dialog) .dialog-head { margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .student-result-dialog { display: grid; gap: 13px; }
+    .student-result-dialog > .primary { min-height: 49px; }
+    .result-confirmation { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 11px; padding: 12px; border: 1px solid #d8e3ce; border-radius: 13px; background: linear-gradient(115deg, var(--mint), #f6f8ee); }
+    .result-confirmation p { margin-top: 3px; color: var(--muted); line-height: 1.4; }
+    .verification-subjects { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+    .verification-subjects li { padding: 4px 7px; border: 1px solid #d7e2cf; border-radius: 7px; background: var(--card); color: var(--green-dark); font-size: .78rem; font-weight: 650; overflow-wrap: anywhere; }
+    .verification-groups { display: grid; gap: 7px; }
+    .verification-group { display: grid; gap: 5px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 11px; background: #f4f8ee; overflow-wrap: anywhere; }
+    .verification-group.missing { background: #faf2df; border-color: #ebdfc5; }
+    .verification-group.unavailable { background: #f2eef8; border-color: #e3dcec; }
+    .verification-group-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 6px; }
+    .verification-group-label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 7px; }
+    .verification-group h3 { font-size: .99rem; letter-spacing: -.025em; }
+    .verification-group-label .small { font-size: .73rem; }
+    .verification-group .small { line-height: 1.5; }
+    .result-step-icon { display: grid; place-items: center; width: 45px; height: 45px; border-radius: 13px; background: var(--green); color: #fffdf6; }
+    .result-step-icon .icon { width: 24px; height: 24px; }
+    .presentation-toggle { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 9px; min-height: 55px; background: #f8faf3; text-align: start; }
+    .presentation-toggle > .icon { width: 22px; height: 22px; }
+    .presentation-toggle[aria-pressed="true"] { border-color: #95ad8a; background: var(--mint); }
+    .presentation-switch { display: flex; align-items: center; width: 48px; height: 28px; padding: 3px; border: 1px solid #94a48d; border-radius: 999px; background: #e2e8dc; transition: background 160ms, border-color 160ms; }
+    .presentation-thumb { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid #a6b59e; border-radius: 50%; background: var(--card); color: var(--green); transition: transform 160ms; }
+    .presentation-thumb .icon { width: 14px; height: 14px; visibility: hidden; }
+    .presentation-toggle[aria-pressed="true"] .presentation-switch { border-color: var(--green); background: var(--green); }
+    .presentation-toggle[aria-pressed="true"] .presentation-thumb { transform: translateX(20px); border-color: var(--card); }
+    .presentation-toggle[aria-pressed="true"] .presentation-thumb .icon { visibility: visible; }
+    dialog:has(.course-guide) { width: min(820px, calc(100% - 25px)); }
+    dialog:has(.course-guide) .dialog-head { margin-bottom: 11px; padding: 7px 10px 7px 13px; border-radius: 12px; background: var(--mint); color: var(--green-dark); }
+    .course-guide { display: grid; gap: 10px; min-width: 0; }
+    .guide-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 0; }
+    .guide-fact { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #f7f9f1; overflow-wrap: anywhere; }
+    .guide-fact dt { margin-bottom: 3px; color: var(--muted); font-size: .73rem; }
+    .guide-fact dd { margin: 0; color: var(--green-dark); font-size: .9rem; font-weight: 780; }
+    .guide-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; align-items: start; }
+    .guide-body > :only-child { grid-column: 1 / -1; }
+    .guide-section { display: grid; gap: 7px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fffef8; overflow-wrap: anywhere; }
+    .guide-section h3 { color: var(--green-dark); font-size: 1rem; }
+    .guide-section h4 { margin: 0 0 4px; font-size: .9rem; }
+    .guide-section p, .guide-section li { color: #354331; font-size: .89rem; line-height: 1.55; white-space: pre-line; }
+    .guide-section ul { display: grid; gap: 4px; margin: 0; padding-inline-start: 18px; }
+    .guide-section .guide-question + .guide-question { padding-top: 8px; border-top: 1px solid var(--line); }
+    dialog[data-layout="projected"] { width: min(96vw, 860px); text-align: center; }
+    dialog[data-layout="projected"] .qr-image { width: min(60vh, 72vw, 540px); }
+    dialog:is([data-layout="drawing"], [data-layout="presentation"]) {
+      width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0;
+      padding: clamp(12px, 2.4vw, 36px); border: 0; border-radius: 0; overflow: hidden;
+    }
+    dialog:is([data-layout="drawing"], [data-layout="presentation"])[open] { display: flex; flex-direction: column; gap: 12px; }
+    dialog:is([data-layout="drawing"], [data-layout="presentation"]) .dialog-head { position: static; padding: 0; background: transparent; }
+    dialog[data-layout="drawing"] {
+      color: #f0f9e8; background: radial-gradient(ellipse at 50% 55%, #15392c, #0b1d1b 49%, #071012 80%);
+      color-scheme: dark;
+    }
+    dialog[data-layout="drawing"] .dialog-head .button { color: #dbefe1; border-color: #84ad9147; }
+    dialog[data-layout="drawing"] .dialog-head .button:hover { background: #19372e; }
+    .draw-stage {
+      --draw-duration: 4s;
+      display: grid; grid-template-rows: minmax(0, 1fr) auto; flex: 1; min-height: 0;
+      isolation: isolate; position: relative; overflow: hidden; text-align: center;
+    }
+    .draw-stage::before {
+      content: ""; position: absolute; inset: 0; z-index: -2;
+      background: radial-gradient(circle, #a7d7b5 1px, transparent 1.6px) 10px 14px / 89px 71px,
+        radial-gradient(circle, #e5c574 1px, transparent 1.8px) 28px 20px / 151px 123px;
+      mask-image: radial-gradient(ellipse, transparent 18%, #000 60%, transparent 93%);
+      opacity: .42;
+    }
+    .draw-scene { display: grid; place-items: center; position: relative; min-height: 0; perspective: 900px; container-type: size; }
+    .draw-platform {
+      position: absolute; inset: 50% auto auto 50%; width: min(90cqw, 84cqh, 490px); aspect-ratio: 1;
+      border-radius: 50%; border: 1px solid #a0dfaa75;
+      background: repeating-radial-gradient(circle, #95e2b015 0 1px, transparent 2px 11%),
+        radial-gradient(circle, #81e5a86b 0, #2c915629 48%, transparent 70%);
+      box-shadow: 0 0 45px #89f8a52f, inset 0 0 25px #89f8a54a;
+      transform: translate(-50%, -25%) rotateX(73deg);
+    }
+    .draw-carousel {
+      --orbit: min(31cqw, 32cqh, 208px);
+      --ticket: min(32cqw, 31cqh, 165px);
+      display: grid; place-items: center; width: var(--ticket); aspect-ratio: 1;
+      position: relative; transform-style: preserve-3d;
+      animation: draw-orbit var(--draw-duration) both;
+    }
+    .draw-orb {
+      position: absolute; width: 93%; aspect-ratio: 1; border: 1px solid #a1e9b779; border-radius: 50%;
+      background: radial-gradient(circle at 39% 31%, #e0ffbac9, #6ecc8eb2 12%, #33765dbe 36%, #163e39 61%, #11312a 72%);
+      box-shadow: 0 0 56px #7fdca186, inset 0 -8px 28px #52d7966b;
+      animation: draw-glow var(--draw-duration) ease-out both;
+    }
+    .draw-ticket {
+      position: absolute; display: grid; place-items: center; width: 100%; aspect-ratio: 1.46;
+      padding: 5%; border: 1px solid #e7d891; border-radius: 12%;
+      background: linear-gradient(145deg, #f1e4a7, #b5d8a2 49%, #6bb48b);
+      color: #0e3325; font-size: clamp(.8rem, 2.9cqw, 1.35rem); font-weight: 850; text-align: center;
+      box-shadow: 0 4px 0 #4f7d65, 0 0 26px #8cf2b254, inset 0 0 0 4px #f9fff032;
+      backface-visibility: hidden; overflow-wrap: anywhere;
+      transform: rotateY(var(--angle)) translateZ(var(--orbit)) rotateX(11deg);
+    }
+    .draw-ticket .icon { width: 31%; height: auto; filter: drop-shadow(0 1px 0 #ffffff8c); }
+    .draw-signal {
+      width: min(25rem, 83%); justify-self: center; display: grid; gap: 13px; padding-bottom: clamp(12px, 4vh, 42px);
+      color: #f0f9e8; font-size: clamp(1.05rem, 2.7vw, 1.8rem); font-weight: 750;
+    }
+    .draw-progress { height: 4px; border-radius: 9px; background: #b7e7c32b; overflow: hidden; }
+    .draw-progress::after {
+      content: ""; display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #75d199, #f4db86);
+      transform-origin: left; animation: draw-progress var(--draw-duration) linear both;
+    }
+    @keyframes draw-orbit {
+      0% { transform: rotateX(-14deg) rotateY(-20deg); animation-timing-function: cubic-bezier(.55,.04,.78,.5); }
+      25% { transform: rotateX(-21deg) rotateY(180deg); animation-timing-function: linear; }
+      56% { transform: rotateX(-6deg) rotateY(825deg); animation-timing-function: cubic-bezier(.12,.7,.22,1); }
+      100% { transform: rotateX(-14deg) rotateY(1080deg); }
+    }
+    @keyframes draw-glow { 0%, 78% { opacity: .73; } 100% { opacity: 1; } }
+    @keyframes draw-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    dialog[data-layout="presentation"] { padding: 0; background: var(--page); color: var(--ink); }
+    .presentation-screen {
+      display: flex; flex-direction: column; gap: 10px; width: 100%; height: 100%; min-height: 0;
+      padding: clamp(12px, 2.6vh, 32px) clamp(12px, 2.4vw, 36px); background: var(--page);
+    }
+    dialog[data-layout="presentation"] .dialog-head { flex-wrap: wrap; gap: 8px; }
+    dialog[data-layout="presentation"] .dialog-head h2 { color: var(--muted); font-size: .9rem; }
+    .presentation-name { display: block; color: var(--green-dark); font-size: clamp(1.75rem, 3.8vw, 3.5rem); line-height: 1.09; overflow-wrap: anywhere; }
+    .presentation-career { color: var(--muted); font-size: .87rem; }
+    .presentation-counter { min-width: 44px; text-align: center; font-weight: 780; font-variant-numeric: tabular-nums; }
+    [data-presentation-direction="-1"] .icon { rotate: 180deg; }
+    .presentation-required-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding-inline: 4px; color: var(--green-dark); font-size: .86rem; font-weight: 730; cursor: pointer; }
+    .presentation-required-toggle input { width: 17px; height: 17px; margin: 0; accent-color: var(--green); }
+    .presentation-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+    .presentation-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 18px); align-items: start; }
+    .presentation-grade { display: grid; gap: 8px; min-width: 0; }
+    .presentation-grade h3 {
+      display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 11px;
+      border-radius: 10px; background: var(--mint); color: var(--green-dark); font-size: clamp(1rem, 1.68vw, 1.65rem);
+    }
+    .presentation-grade-icon { position: relative; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 8px; flex: none; }
+    .presentation-grade-icon::before, .presentation-grade-icon::after { content: ""; position: absolute; }
+    .presentation-grade-icon.sprout { background: radial-gradient(ellipse 3px 8px at 50% 66%, #7da966 0 47%, transparent 60%), #e3eddb; }
+    .presentation-grade-icon.sprout::before, .presentation-grade-icon.sprout::after {
+      width: 9px; height: 7px; border-radius: 75% 65% 45% 70%; background: radial-gradient(ellipse at 30% 22%, #d2ea9e, #83b96f 60%, #4b895a);
+      box-shadow: 0 1px 1px #41674a38;
+    }
+    .presentation-grade-icon.sprout::before { translate: -4px 0; rotate: 26deg; }
+    .presentation-grade-icon.sprout::after { translate: 4px -3px; rotate: -32deg; }
+    .presentation-grade-icon.water { background: #deeff1; }
+    .presentation-grade-icon.water::before {
+      width: 12px; height: 13px; rotate: 45deg; border-radius: 2px 76% 70% 75%;
+      background: radial-gradient(ellipse at 29% 31%, #e3fdfd, #8dd6dc 49%, #4c9bb1); box-shadow: 0 1px 2px #50849538;
+    }
+    .presentation-grade-icon.sun { background: #f6ebc7; }
+    .presentation-grade-icon.sun::before {
+      width: 2px; height: 2px; border-radius: 50%; box-shadow: 0 -8px #eab65a, 6px -6px #eab65a, 8px 0 #eab65a, 6px 6px #eab65a,
+        0 8px #eab65a, -6px 6px #eab65a, -8px 0 #eab65a, -6px -6px #eab65a;
+    }
+    .presentation-grade-icon.sun::after {
+      width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 36% 26%, #fff0bc, #f9ca6a 52%, #cf9340);
+      box-shadow: 0 1px 2px #94662935;
+    }
+    .presentation-semester { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    .presentation-semester summary {
+      display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 5px 10px;
+      color: var(--green-dark); font-size: clamp(.99rem, 1.42vw, 1.35rem); font-weight: 820; cursor: pointer; list-style: none;
+    }
+    .presentation-semester summary::-webkit-details-marker { display: none; }
+    .presentation-semester summary > .icon { width: 15px; height: 15px; }
+    .presentation-semester[open] summary > .icon { rotate: 180deg; }
+    .presentation-term-count { margin-inline-start: auto; color: var(--muted); font-size: .75rem; font-weight: 680; }
+    .presentation-courses, .presentation-empty { border-top: 1px solid var(--line); margin: 0 9px; }
+    .presentation-courses { padding: 2px 0 4px; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; }
+    .presentation-courses li {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 4px;
+      padding: 4px 0; min-height: 29px; border-block-end: 1px solid var(--line); font-size: clamp(.82rem, 1.23vw, 1.18rem);
+      font-weight: 730; line-height: 1.22; overflow-wrap: anywhere;
+    }
+    .presentation-courses li:nth-last-child(-n+2) { border-block-end: 0; }
+    .presentation-courses [data-required] .presentation-course-name { color: #627360; }
+    .presentation-course-name { min-width: 0; }
+    .presentation-course-name > span { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .presentation-badge { margin-inline-start: auto; flex: none; padding: 2px 4px; border-radius: 4px; color: #684b1c; background: #fae7b7; font-size: .69rem; font-weight: 760; white-space: nowrap; }
+    .presentation-badge.reflected { color: #214f76; background: #e1f1fe; }
+    .presentation-empty { padding: 7px 0; color: var(--muted); font-size: .82rem; }
+    .presentation-note { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--mint); overflow-wrap: anywhere; }
+    .presentation-note h3 { margin-bottom: 4px; color: var(--green-dark); font-size: .86rem; }
+    .presentation-note p { white-space: pre-wrap; font-size: clamp(.9rem, 1.35vw, 1.17rem); }
+    @media (max-width: 820px) {
+      .presentation-board { grid-template-columns: minmax(0, 1fr); }
+      .presentation-screen .dialog-head .inline { gap: 4px; }
+    }
+    .toast { position: fixed; z-index: 5; inset: auto 12px max(72px, calc(env(safe-area-inset-bottom) + 58px)); margin-inline: auto; width: max-content; max-width: calc(100% - 24px); padding: 9px 13px; border-radius: 11px; background: #263a2c; color: #fff; font-size: .84rem; font-weight: 670; box-shadow: 0 7px 26px #18251c42; pointer-events: none; }
+    body[data-role="student"] .toast { inset-block-end: max(94px, calc(env(safe-area-inset-bottom) + 88px)); }
+
+    @media (max-width: 820px) {
+      .teacher { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 7px; }
+      .teacher-header { grid-column: 1; }
+      .teacher-nav { flex-direction: row; padding: 4px; border-radius: 12px; }
+      .teacher-nav .button { min-height: 39px; padding: 3px 6px; flex: 1; justify-content: center; font-size: .81rem; }
+      .teacher-nav .button .icon { width: 15px; }
+    }
+    @media (max-width: 650px) {
+      .landing { gap: 7px; padding-block-start: 11px; }
+      .landing-header { min-height: 34px; }
+      .landing-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(105px, 46dvh) minmax(0, 1fr); gap: 14px; }
+      .landing .art-panel { grid-row: 1; }
+      .landing .road-art { width: min(88%, 325px, 46dvh); }
+      .entry { grid-row: 2; gap: 12px; padding: 0 1px; }
+      .entry h1 { font-size: clamp(1.7rem, 7.1vw, 2.55rem); }
+      .entry h1 span { display: inline; }
+      .entry-button { width: 100%; }
+      .brand-caption { font-size: .68rem; margin-inline-start: 1px; }
+      .brand-mark { width: 34px; height: 34px; border-radius: 11px; }
+      .room, .cards { grid-template-columns: minmax(0, 1fr); }
+      .room { grid-template-rows: auto auto; height: auto; }
+      .room > .paged { height: clamp(270px, 48dvh, 420px); }
+      .template-default { grid-template-columns: minmax(0, 1fr); }
+      .qr-image { width: min(100%, 175px, 24dvh); }
+      .teacher-header .brand-caption { display: none; }
+      body[data-role="student"] dialog { margin: auto 0 0; width: 100%; border-end-start-radius: 0; border-end-end-radius: 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+      body[data-role="student"] dialog:has(.course-guide, .student-result-dialog) { max-width: 100%; }
+      .guide-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .guide-body { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-height: 680px) {
+      .stage { gap: 6px; padding: 10px; }
+      .student-header { gap: 5px; padding-bottom: 5px; }
+      .student-actions { padding-top: 5px; }
+      .student-form { gap: 6px; }
+      #career-form textarea { height: 55px; min-height: 55px; padding-block: 7px; }
+      .stage-join .road-art { width: min(65%, 162px, 24dvh); }
+    }
+    @media (max-width: 369px) {
+      .landing-header .brand-caption { display: none; }
+      .student { padding-inline: 10px; }
+      .student-brand .small { font-size: .68rem; }
+      .chip { font-size: .7rem; }
+      .desk-head { align-items: center; }
+      .teacher-nav .button { gap: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7.25a3.25 3.25 0 0 0 0-6.5h-6.5a2.75 2.75 0 0 1 0-5.5H16"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></symbol>
+    <symbol id="i-hand-raise" viewBox="0 0 24 24"><circle cx="14.5" cy="7" r="3"/><path d="M19 21v-4a4 4 0 0 0-4-4h-2.5L8 10V5a1.5 1.5 0 0 0-3 0v6c0 .5.2.9.6 1.2l4.4 3.3V21"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-in" viewBox="0 0 24 24"><path d="M13 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6m-9-8h11m-4-4 4 4-4 4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2.75-5.5-3-9-2v15c3.5-1 6-.75 9 2m0-15c3-2.75 5.5-3 9-2v15c-3.5-1-6-.75-9 2m0-15v15"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 3h4l.6 2.5 1.4.8 2.5-.7 2 3.4-1.9 1.8v1.6l1.9 1.8-2 3.4-2.5-.7-1.4.8L14 21h-4l-.6-2.5-1.4-.8-2.5.7-2-3.4 1.9-1.8v-1.6L3.5 9.8l2-3.4 2.5.7 1.4-.8L10 3Z"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8m-7-10 2 2 4-4"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9m-9 4h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.01"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m4 11 16-7-7 16-2.5-6.5L4 11Zm6.5 2.5L20 4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 20 1-5L16 4a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L9 19l-5 1Zm9-13 4 4"/></symbol>
+  </svg>
+  <div id="app"></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="assets/vendor/qrcode-generator-2.0.4.js"></script>
+  <script src="assets/recommendations.js"></script>
+  <script src="assets/related-subjects.js"></script>
+  <script src="assets/curriculum-data.js"></script>
+  <script src="assets/workbook.js"></script>
+  <script>
+    'use strict';
+    const app = document.querySelector('#app');
+    const dialog = document.querySelector('#dialog');
+    const toastBox = document.querySelector('#toast');
+    const url = new URL(location.href);
+    const studentLink = url.searchParams.has('join');
+    const invitation = {
+      key: url.searchParams.get('key') ?? url.searchParams.get('join'),
+      legacyCode: url.searchParams.has('key') ? url.searchParams.get('join') : null,
+      lesson: url.searchParams.get('lesson'),
+    };
+    const appSubtitle = '나만의 선택과목 설계하기';
+    const exploringAnswer = '탐색 중';
+    const localDataKey = 'my-road-demo-v1';
+    const classSettingsStorage = 'my-road-class-settings-v1';
+    const defaultClassSettings = { templateId: 'default', title: appSubtitle, mode: 'free', mission: {}, presentation: true, reflection: false };
+    const studentSteps = [['입장', 'in'], ['진로', 'route'], ['과목', 'book'], ['결과', 'star'], ['제출', 'send']];
+    const stepKeys = ['join', 'career', 'courses', 'result', 'submit'];
+    const schoolYears = ['1-1', '1-2', '2-1', '2-2', '3-1', '3-2'];
+    const blankSemester = () => ({ required: [], groups: [], minCredits: null, maxCredits: null });
+    const newDraft = () => ({ career: '', university: '', department: '', reason: '', exploring: false, careerExploring: false, departmentExploring: false, picks: [{}, {}, {}, {}, {}, {}], requiredReviewed: [], completed: [], verified: false, present: false, reflection: '' });
+    const teacher = { tab: 'settings', room: null, rooms: [], templates: [], students: [], editor: null, semester: 0, page: 0 };
+    const student = { activity: null, participant: null, draft: newDraft(), stage: 0, semester: 0, group: null, resultView: 'category' };
+    const normalize = (name) => String(name).normalize('NFKC').replace(/\s/g, '').toLowerCase();
+    const isExploring = (answer) => normalize(answer) === '탐색중';
+    const subjectKey = (name) => {
+      const key = normalize(name);
+      return key === '기술・가정' || key === '기술.가정' ? '기술·가정' : key;
+    };
+    const catalog = new Map(SUBJECTS.map((course) => [subjectKey(course.name), course]));
+    const recommendations = RECOMMENDATIONS.entries;
+    const universityNames = [...new Set(recommendations.map((entry) => entry.university))].sort((a, b) => a.localeCompare(b, 'ko'));
+    const relatedSubjectsByDepartment = new Map(RELATED_SUBJECTS.entries.map((entry) => [normalize(entry.department), new Set(entry.subjects.map(subjectKey))]));
+    const departmentsByName = new Map([...RELATED_SUBJECTS.entries, ...recommendations].map((entry) => [normalize(entry.department), entry.department]));
+    const esc = (value = '') => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    const clone = (value) => JSON.parse(JSON.stringify(value));
+    const uid = () => crypto.randomUUID();
+    const serialized = (value) => JSON.stringify(value, (_, item) =>
+      item && !Array.isArray(item) && typeof item === 'object'
+        ? Object.fromEntries(Object.keys(item).sort().map((key) => [key, item[key]]))
+        : item);
+    const token = () => [...crypto.getRandomValues(new Uint8Array(16))].map((n) => n.toString(16).padStart(2, '0')).join('');
+    const semesterName = (index) => `${Math.floor(index / 2) + 1}학년 ${index % 2 + 1}학기`;
+    const dateText = (value) => value ? new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium' }).format(new Date(value)) : '';
+    const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    const brand = (caption = false) => `<div class="brand"><span class="brand-mark">${icon('route')}</span><span class="brand-name" lang="en">My Road</span>${caption ? `<span class="brand-caption">${appSubtitle}</span>` : ''}</div>`;
+    const siteCredit = () => `<footer class="site-credit">${icon('person')}<span>원주여고 김범준(비범쌤)</span></footer>`;
+    const roadArt = () => '<img class="road-art" src="assets/road.webp" width="960" height="960" alt="책으로 이어지는 나만의 길 3D 미니어처">';
+    const button = (label, action, { className = '', glyph = '', data = '', attrs = '' } = {}) => `<button type="button" class="button ${className}" data-action="${action}" data-value="${esc(data)}" ${attrs}>${glyph ? icon(glyph) : ''}${label}</button>`;
+    const submitButton = (label, className = '') => `<button class="button primary ${className}" type="submit">${label}</button>`;
+    const current = (active, step = 'true') => active ? `aria-current="${step}"` : '';
+    const disabled = (condition) => condition ? 'disabled' : '';
+    const notice = () => '<p class="form-error" role="alert"></p>';
+    const choice = (value, label = value, disabled = false) => ({ value: String(value), label, disabled });
+    const studentDepartmentChoices = [choice('', '학과명 검색'), ...[...departmentsByName.values()].sort((a, b) => a.localeCompare(b, 'ko')).map((name) => choice(name))];
+    let fieldSequence = 0;
+
+    function picker(label, name, options, value = options[0]?.value || '', { attrs = '', locked = false, searchable = false, glyph = 'chevron', lockedLabel = '' } = {}) {
+      const id = `picker-${++fieldSequence}`;
+      const item = options.find((option) => option.value === String(value));
+      const selected = item || options[0];
+      return `<div class="field picker" data-picker="${name}" data-options="${esc(JSON.stringify(options))}" ${searchable ? 'data-searchable' : ''}>
+        <span id="${id}-label" data-picker-label>${esc(label)}</span>
+        <input type="hidden" name="${name}" value="${esc(selected?.value)}" ${attrs} ${disabled(locked)}>
+        <button type="button" class="input picker-trigger" data-picker-trigger role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="${id}-label ${id}-value" ${disabled(locked)}>
+          <span class="picker-value" id="${id}-value">${esc(locked && lockedLabel ? lockedLabel : selected?.label)}</span>${icon(glyph)}
+        </button></div>`;
+    }
+
+    function updatePicker(control, options, locked) {
+      control.dataset.options = JSON.stringify(options);
+      const field = control.querySelector('input');
+      field.value = options[0].value;
+      field.disabled = locked;
+      control.querySelector('[data-picker-trigger]').disabled = locked;
+      control.querySelector('.picker-value').textContent = options[0].label;
+    }
+
+    function checkbox(name, label, checked) {
+      return `<label class="field-check"><input class="sr-only" type="checkbox" name="${name}" ${checked ? 'checked' : ''}><span class="check-mark" aria-hidden="true">${icon('check')}</span><span>${esc(label)}</span></label>`;
+    }
+
+    function stepper(label, name, { min, max, value, required = false, hint = '' }) {
+      const id = `number-${++fieldSequence}`;
+      return `<div class="field"><label for="${id}">${esc(label)}${hint ? ` <small>${esc(hint)}</small>` : ''}</label>
+        <div class="stepper">
+          ${button('', 'step-number', { glyph: 'minus', data: -1, attrs: `aria-label="${esc(label)} 줄이기"` })}
+          <input class="input" type="number" name="${name}" id="${id}" min="${min}" max="${max}" value="${esc(value)}" inputmode="numeric" ${required ? 'required' : ''}>
+          ${button('', 'step-number', { glyph: 'plus', data: 1, attrs: `aria-label="${esc(label)} 늘리기"` })}
+        </div></div>`;
+    }
+
+    let openMenu = null;
+
+    function closePicker(returnFocus = false) {
+      if (!openMenu) return;
+      const { anchor, popup } = openMenu;
+      openMenu = null;
+      anchor.setAttribute('aria-expanded', 'false');
+      anchor.removeAttribute('aria-controls');
+      anchor.removeAttribute('aria-activedescendant');
+      popup.remove();
+      if (returnFocus && anchor.isConnected) anchor.focus({ preventScroll: true });
+    }
+
+    function positionPicker() {
+      if (!openMenu) return;
+      const { anchor, popup } = openMenu;
+      if (!anchor.isConnected || anchor.closest('dialog:not([open])')) {
+        closePicker();
+        return;
+      }
+      const rect = anchor.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const viewLeft = viewport?.offsetLeft || 0;
+      const viewTop = viewport?.offsetTop || 0;
+      const viewWidth = viewport?.width || innerWidth;
+      const viewBottom = viewTop + (viewport?.height || innerHeight);
+      const margin = 8;
+      const gap = 6;
+      const width = Math.min(Math.max(rect.width, 216), viewWidth - margin * 2);
+      const above = rect.top - viewTop - margin - gap;
+      const below = viewBottom - rect.bottom - margin - gap;
+      popup.style.width = `${width}px`;
+      popup.style.left = `${Math.max(viewLeft + margin, Math.min(rect.left, viewLeft + viewWidth - width - margin))}px`;
+      popup.style.maxHeight = '300px';
+      const dropDown = below >= popup.offsetHeight || below >= above;
+      popup.style.maxHeight = `${Math.max(60, Math.min(300, dropDown ? below : above))}px`;
+      const top = dropDown ? rect.bottom + gap : rect.top - gap - popup.offsetHeight;
+      popup.style.top = `${Math.max(viewTop + margin, Math.min(top, viewBottom - popup.offsetHeight - margin))}px`;
+    }
+
+    function highlightOption(index) {
+      const { anchor, popup, list, available } = openMenu;
+      openMenu.active = index;
+      list.querySelector('.is-active')?.classList.remove('is-active');
+      const item = available[index];
+      for (const control of [anchor, popup.querySelector('.picker-search')]) {
+        if (item) control.setAttribute('aria-activedescendant', item.id);
+        else control.removeAttribute('aria-activedescendant');
+      }
+      if (!item) return;
+      item.classList.add('is-active');
+      if (item.offsetTop < list.scrollTop) list.scrollTop = item.offsetTop;
+      if (item.offsetTop + item.offsetHeight > list.scrollTop + list.clientHeight) {
+        list.scrollTop = item.offsetTop + item.offsetHeight - list.clientHeight;
+      }
+    }
+
+    function drawPicker(direction = 1) {
+      const { anchor, popup, field, list, source, subject } = openMenu;
+      const query = subject ? subjectKey(anchor.value) : normalize(popup.querySelector('.picker-search').value);
+      const displayed = source.filter((item) => (subject ? subjectKey(item.label) : normalize(item.label)).includes(query));
+      if (subject) {
+        displayed.sort((a, b) => Number(!subjectKey(a.label).startsWith(query)) - Number(!subjectKey(b.label).startsWith(query)) || a.label.localeCompare(b.label, 'ko'));
+      }
+      openMenu.items = subject ? displayed.slice(0, 12) : displayed;
+      list.innerHTML = openMenu.items.map((item, index) => {
+        const selected = !subject && field.value === item.value;
+        return `<button type="button" role="option" id="picker-option-${index}" data-picker-option="${index}" class="picker-option" tabindex="-1"
+          aria-selected="${selected}" ${disabled(item.disabled)}>
+          <span>${esc(item.label)}${item.detail ? `<small class="small">${esc(item.detail)}</small>` : ''}</span>${selected ? icon('check') : ''}
+        </button>`;
+      }).join('');
+      const empty = popup.querySelector('.picker-empty');
+      empty.hidden = openMenu.items.length > 0;
+      empty.textContent = empty.hidden ? '' : subject ? '입력한 과목명을 사용할 수 있어요.' : '일치하는 항목이 없어요.';
+      openMenu.available = [...list.querySelectorAll('[data-picker-option]:enabled')];
+      list.scrollTop = 0;
+      const selected = openMenu.available.findIndex((item) => item.getAttribute('aria-selected') === 'true');
+      positionPicker();
+      highlightOption(selected >= 0 ? selected : direction < 0 ? openMenu.available.length - 1 : 0);
+    }
+
+    function showPicker(anchor, direction = 1) {
+      closePicker();
+      const subject = anchor.hasAttribute('data-subject-search');
+      const control = anchor.closest('.picker');
+      const field = subject ? anchor : control.querySelector('input');
+      const label = subject ? '과목 검색 결과' : control.querySelector('[data-picker-label]').textContent;
+      const popup = document.createElement('div');
+      popup.className = 'picker-popup';
+      popup.innerHTML = `<div class="search-field" ${control?.hasAttribute('data-searchable') ? '' : 'hidden'}>
+        ${icon('search')}<input class="input picker-search" type="text" autocomplete="off" aria-label="${esc(label)} 검색" placeholder="목록 검색" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="picker-list">
+      </div><div id="picker-list" class="picker-options" role="listbox" aria-label="${esc(label)}"></div>
+      <p class="picker-empty" role="status" hidden></p>`;
+      const source = subject
+        ? [...catalog.values()].map((course) => ({ value: course.name, label: course.name, detail: course.category }))
+        : JSON.parse(control.dataset.options);
+      openMenu = { anchor, popup, field, subject, source, list: popup.querySelector('[role="listbox"]') };
+      (anchor.closest('dialog[open]') || document.body).append(popup);
+      anchor.setAttribute('aria-controls', 'picker-list');
+      anchor.setAttribute('aria-expanded', 'true');
+      drawPicker(direction);
+      if (field.name === 'department' && field.form?.dataset.form === 'career') popup.querySelector('.picker-search').focus({ preventScroll: true });
+    }
+
+    function selectPickerOption(node) {
+      const { anchor, field, subject, items } = openMenu;
+      const item = items[Number(node.dataset.pickerOption)];
+      const changed = field.value !== item.value;
+      field.value = item.value;
+      if (!subject) anchor.querySelector('.picker-value').textContent = item.label;
+      closePicker(true);
+      if (!subject && changed) field.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function pickerKeydown(event) {
+      if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const subject = target.matches('[data-subject-search]');
+      const trigger = target.matches('[data-picker-trigger]');
+      const { key } = event;
+      const arrows = key === 'ArrowDown' || key === 'ArrowUp';
+      const inMenu = openMenu && (target === openMenu.anchor || openMenu.popup.contains(target));
+      if (!inMenu) {
+        if ((trigger || subject) && arrows) {
+          event.preventDefault();
+          showPicker(target, key === 'ArrowDown' ? 1 : -1);
+        } else if (subject && key === 'Enter') {
+          event.preventDefault();
+        }
+        return;
+      }
+      if (key === 'Tab') {
+        closePicker(target !== openMenu.anchor);
+      } else if (key === 'Escape') {
+        event.preventDefault();
+        closePicker(true);
+      } else if (arrows || (trigger && (key === 'Home' || key === 'End'))) {
+        event.preventDefault();
+        const { active, available } = openMenu;
+        const last = available.length - 1;
+        const index = key === 'Home' ? 0 : key === 'End' ? last : active + (key === 'ArrowDown' ? 1 : -1);
+        highlightOption(Math.max(0, Math.min(last, index)));
+      } else if (key === 'Enter' || (trigger && key === ' ')) {
+        event.preventDefault();
+        const item = openMenu.available[openMenu.active];
+        if (item) selectPickerOption(item);
+        else if (subject) closePicker(true);
+      }
+    }
+    const empty = (glyph, title, detail = '', action = '') => `<div class="panel empty">${icon(glyph)}<h2>${title}</h2>${detail ? `<p class="small">${detail}</p>` : ''}${action}</div>`;
+
+    for (const entry of recommendations) {
+      for (const name of entry.subjects) {
+        const key = subjectKey(name);
+        if (!catalog.has(key)) catalog.set(key, { id: `r-${catalog.size + 1}`, name, category: '기타', description: '' });
+      }
+    }
+
+    function showToast(message) {
+      clearTimeout(showToast.timer);
+      const host = dialog.open ? dialog : document.body;
+      if (toastBox.parentElement !== host) host.append(toastBox);
+      toastBox.textContent = message;
+      toastBox.hidden = false;
+      showToast.timer = setTimeout(() => { toastBox.hidden = true; }, 3200);
+    }
+
+    function showDialog(title, content, layout = '', headActions = '') {
+      closePicker();
+      dialog.dataset.layout = layout;
+      const closeButton = button('', 'close-dialog', { className: 'square quiet', glyph: 'close', attrs: 'aria-label="닫기"' });
+      const actions = headActions ? `<div class="inline">${headActions}${closeButton}</div>` : closeButton;
+      const titleMarkup = `<h2 id="dialog-title">${esc(title)}</h2>`;
+      const heading = layout === 'presentation'
+        ? `<div>${titleMarkup}<strong class="presentation-name" aria-live="polite"></strong><p class="presentation-career" hidden></p></div>`
+        : titleMarkup;
+      const body = `<div class="dialog-head">${heading}${actions}</div>${content}`;
+      dialog.innerHTML = layout === 'presentation' ? `<div class="presentation-screen">${body}</div>` : body;
+      if (!dialog.open) dialog.showModal();
+      if (layout === 'drawing' || layout === 'presentation') dialog.querySelector('[data-action="close-dialog"]').focus();
+    }
+
+    function setError(container, message) {
+      const field = container.querySelector('.form-error');
+      if (field) field.textContent = message;
+      else if (message) showToast(message);
+    }
+
+    function validateForm(form) {
+      form.querySelector('[aria-invalid="true"]')?.removeAttribute('aria-invalid');
+      const field = [...form.elements].find((element) => element.willValidate && !element.validity.valid);
+      if (!field) return true;
+      const label = field.labels?.[0]?.firstChild?.textContent.trim() || field.getAttribute('aria-label') || '입력값';
+      const { valueMissing, rangeUnderflow, rangeOverflow, tooShort } = field.validity;
+      let message = `${label}을 확인해 주세요.`;
+      if (valueMissing) message = `${label}을 입력해 주세요.`;
+      else if (rangeUnderflow) message = `${label}은 ${field.min} 이상이어야 해요.`;
+      else if (rangeOverflow) message = `${label}은 ${field.max} 이하여야 해요.`;
+      else if (tooShort) message = `${label}은 ${field.minLength}자 이상 입력해 주세요.`;
+      else if (field.type === 'number') message = `${label}을 정수로 입력해 주세요.`;
+      const disclosure = field.closest('details');
+      if (disclosure) disclosure.open = true;
+      field.setAttribute('aria-invalid', 'true');
+      setError(form, message);
+      field.focus();
+      return false;
+    }
+
+    function statusView(title, message, retry = false, actionMarkup = '') {
+      closePicker();
+      app.innerHTML = `<div class="status-screen"><main class="status-view">${brand()}<h1>${esc(title)}</h1><p class="muted">${esc(message)}</p>${retry ? button('다시 연결', 'retry', { className: 'primary' }) : ''}${actionMarkup}</main>${siteCredit()}</div>`;
+    }
+
+    function paginate(rows, page, size) {
+      const total = Math.max(1, Math.ceil(rows.length / size));
+      const index = Math.min(Math.max(0, page), total - 1);
+      return { rows: rows.slice(index * size, (index + 1) * size), index, total };
+    }
+
+    function pager(page, action) {
+      if (page.total < 2) return '';
+      return `<nav class="pagination" aria-label="목록 페이지">${button('', action, { glyph: 'left', data: page.index - 1, attrs: `aria-label="이전 페이지" ${disabled(page.index === 0)}` })}<span class="small" aria-live="polite">${page.index + 1} / ${page.total}</span>${button('', action, { glyph: 'right', data: page.index + 1, attrs: `aria-label="다음 페이지" ${disabled(page.index === page.total - 1)}` })}</nav>`;
+    }
+
+    function departmentChoices(university) {
+      const names = recommendations.filter((entry) => entry.university === university).map((entry) => entry.department);
+      names.sort((a, b) => a.localeCompare(b, 'ko'));
+      return [choice('', university ? '선택 안 함' : '대학 먼저 선택'), ...names.map((name) => choice(name))];
+    }
+
+    function catalogSelects(university = '', department = '') {
+      return `<div class="two-fields">
+        ${picker('희망 대학', 'university', [choice('', '선택 안 함'), ...universityNames.map((name) => choice(name))], university, { attrs: 'data-university', searchable: true })}
+        ${picker('희망 학과', 'department', departmentChoices(university), department, { locked: !university, searchable: true })}
+      </div>`;
+    }
+
+    function pickedFor(semester, picks) {
+      const chosen = semester.groups.flatMap((group) => group.courses.filter((course) => (picks[group.id] || []).includes(course.id)));
+      return [...semester.required.map((course) => ({ ...course, required: true })), ...chosen];
+    }
+
+    function creditTotal(courses) {
+      if (courses.some((course) => course.credits == null)) return null;
+      return courses.reduce((sum, course) => sum + Number(course.credits), 0);
+    }
+
+    function groupIssue(group, picks) {
+      const chosen = group.courses.filter((course) => (picks[group.id] || []).includes(course.id));
+      if (chosen.length >= group.min && chosen.length <= group.max) return null;
+      const count = group.min === group.max ? group.min : `${group.min}~${group.max}`;
+      return { group: group.id, message: `${group.name}에서 ${count}개를 선택해요.` };
+    }
+
+    function semesterIssue(semester, picks) {
+      for (const group of semester.groups) {
+        const issue = groupIssue(group, picks);
+        if (issue) return issue;
+      }
+      const credits = creditTotal(pickedFor(semester, picks));
+      if (semester.minCredits != null && (credits == null || credits < semester.minCredits)) return { message: `최소 ${semester.minCredits}학점을 선택해요.` };
+      if (semester.maxCredits != null && (credits == null || credits > semester.maxCredits)) return { message: `최대 ${semester.maxCredits}학점까지 선택할 수 있어요.` };
+      return null;
+    }
+
+    function templateIssue(template, starting = false) {
+      for (const [index, semester] of template.semesters.entries()) {
+        const courses = [...semester.required, ...semester.groups.flatMap((group) => group.courses)];
+        if (starting && !courses.length) return `${semesterName(index)}에 과목을 추가해 주세요.`;
+        if (new Set(courses.map((course) => subjectKey(course.name))).size !== courses.length) return `${semesterName(index)} 과목이 중복되어 있어요.`;
+        if (semester.groups.some((group) => !group.courses.length || group.min < 0 || group.min > group.max || group.max > group.courses.length)) return `${semesterName(index)} 과목군의 선택 범위를 확인해 주세요.`;
+        const { minCredits, maxCredits } = semester;
+        if (minCredits == null && maxCredits == null) continue;
+        if (creditTotal(courses) == null) return `${semesterName(index)} 학점 기준을 쓰려면 모든 과목의 학점을 입력해 주세요.`;
+        let minPossible = creditTotal(semester.required);
+        let maxPossible = minPossible;
+        for (const group of semester.groups) {
+          const credits = group.courses.map((course) => course.credits).sort((a, b) => a - b);
+          minPossible += credits.slice(0, group.min).reduce((a, b) => a + b, 0);
+          maxPossible += credits.slice(credits.length - group.max).reduce((a, b) => a + b, 0);
+        }
+        if (maxCredits != null && (minPossible > maxCredits || (minCredits != null && minCredits > maxCredits))) return `${semesterName(index)} 최대 학점을 확인해 주세요.`;
+        if (minCredits != null && maxPossible < minCredits) return `${semesterName(index)} 최소 학점을 확인해 주세요.`;
+      }
+      return '';
+    }
+
+    let courseDetailData;
+
+    function loadCourseDetails() {
+      courseDetailData ??= new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'assets/course-details.js';
+        script.onload = () => {
+          if (typeof COURSE_DETAILS === 'undefined') reject();
+          else resolve(new Map(COURSE_DETAILS.map((item) => [subjectKey(item.name), item])));
+        };
+        script.onerror = reject;
+        document.head.append(script);
+      }).catch(() => {
+        courseDetailData = undefined;
+        return new Map();
+      });
+      return courseDetailData;
+    }
+
+    const guideSection = (title, content) => `<section class="guide-section"><h3>${title}</h3>${content}</section>`;
+
+    function courseGuide(course, detail) {
+      const facts = [
+        ['교과군', detail?.category || course.category], ['과목 유형', detail?.type], ['과목 구분', detail?.classification],
+        ['성취도', detail?.achievement], ['석차등급', detail?.rank], ['수능 출제', detail?.exam],
+        ['선택과목 종류', detail?.electiveType], ['계열', detail?.track],
+        ['학점', course.credits == null ? '' : `${course.credits}학점`],
+      ].filter(([, value]) => value);
+      const description = course.description || detail?.summary || catalog.get(subjectKey(course.name))?.description || '등록된 과목 설명이 없어요.';
+      const overview = guideSection('이 과목은 어떤 과목인가요?', `<p>${esc(description)}</p>`);
+      const topics = detail?.topics?.length ? guideSection('과목의 주요 내용', `<ul>${detail.topics.map((topic) => `<li>${esc(topic)}</li>`).join('')}</ul>`) : '';
+      const recommendation = detail?.recommendation ? guideSection('이런 학생에게 추천해요', `<p>${esc(detail.recommendation)}</p>`) : '';
+      const questions = detail?.questions?.length ? guideSection('더 알아보기', detail.questions.map(({ question, answer }) =>
+        `<div class="guide-question">${question ? `<h4>${esc(question)}</h4>` : ''}<p>${esc(answer)}</p></div>`).join('')) : '';
+      return `<dl class="guide-facts">${facts.map(([label, value]) => `<div class="guide-fact"><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+        <div class="guide-body">${overview}${topics}</div>${recommendation}${questions}`;
+    }
+
+    async function courseDetails(course) {
+      showDialog(course.name, '<div class="course-guide"><p class="small" role="status">과목 정보를 불러오는 중이에요.</p></div>');
+      const guide = dialog.querySelector('.course-guide');
+      const data = await loadCourseDetails();
+      if (dialog.open && guide.isConnected) guide.innerHTML = courseGuide(course, data.get(subjectKey(course.name)));
+    }
+
+    function personCareer(activity, draft) {
+      return activity.mode === 'mission' ? activity.mission : draft;
+    }
+
+    function allSelected(activity, draft) {
+      return activity.curriculum.semesters.flatMap((semester, index) => pickedFor(semester, draft.picks[index] || {}).map((course) => ({ ...course, semester: index })));
+    }
+
+    function verificationDepartment(career) {
+      return career.departmentExploring || isExploring(career.department) ? '' : normalize(career.department || '');
+    }
+
+    function feedbackFor(activity, draft) {
+      const career = personCareer(activity, draft);
+      const department = verificationDepartment(career);
+      if (!department) return null;
+      const entries = recommendations.filter((row) => normalize(row.department) === department
+        && (activity.mode !== 'mission' || row.university === career.university));
+      if (!entries.length) return null;
+      const bySubject = new Map();
+      for (const entry of entries) {
+        for (const name of entry.subjects) {
+          const key = subjectKey(name);
+          if (!bySubject.has(key)) bySubject.set(key, name);
+        }
+      }
+      const subjects = [...bySubject.values()];
+      const relevant = new Set(allSelected(activity, draft).map((course) => subjectKey(course.name)));
+      const available = new Set(activity.curriculum.semesters.flatMap((semester) => [...semester.required, ...semester.groups.flatMap((group) => group.courses)]).map((course) => subjectKey(course.name)));
+      return {
+        source: entries[0].department,
+        subjects,
+        matches: subjects.filter((name) => relevant.has(subjectKey(name))),
+        suggestions: subjects.filter((name) => !relevant.has(subjectKey(name)) && available.has(subjectKey(name))),
+        unavailable: subjects.filter((name) => !available.has(subjectKey(name))),
+      };
+    }
+
+    function subjectMatcher(feedback, career) {
+      const reflected = new Set(feedback?.matches.map(subjectKey));
+      const related = relatedSubjectsByDepartment.get(verificationDepartment(career));
+      return (key) => reflected.has(key) ? 'reflected' : related?.has(key) ? 'related' : '';
+    }
+
+    // Keep the original storage key so saved lessons remain available after the update.
+    function readLocalData() {
+      const saved = localStorage.getItem(localDataKey);
+      return saved ? JSON.parse(saved) : { templates: [], activities: [], participants: [] };
+    }
+    function updateLocalData(change) {
+      const data = readLocalData();
+      const result = change(data);
+      localStorage.setItem(localDataKey, JSON.stringify(data));
+      return result;
+    }
+    function studentDeviceId() {
+      const key = `my-road-device-${invitation.key}`;
+      const saved = localStorage.getItem(key);
+      if (saved) return saved;
+      const legacyCode = student.activity.code;
+      const legacyId = legacyCode ? localStorage.getItem(`my-road-device-${legacyCode}`) : null;
+      const id = legacyId || uid();
+      localStorage.setItem(key, id);
+      return id;
+    }
+    function usesBuiltInCurriculum(activity) {
+      return activity.curriculum.templateId === 'default'
+        || (activity.curriculum.title === DEFAULT_TEMPLATE.title && serialized(activity.curriculum.semesters) === serialized(DEFAULT_TEMPLATE.semesters));
+    }
+
+    function activityUrl(activity) {
+      const link = new URL(location.href);
+      link.search = '';
+      link.hash = '';
+      link.searchParams.set('join', activity.join_key);
+      if (usesBuiltInCurriculum(activity)) {
+        const settings = JSON.stringify([activity.title, activity.mode, activity.mission, activity.allow_presentation, activity.allow_reflection]);
+        const bytes = new TextEncoder().encode(settings);
+        link.searchParams.set('lesson', btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
+      }
+      return link.href;
+    }
+
+    function readStudentActivity() {
+      return readLocalData().activities.find((row) => row.join_key === invitation.key
+        && (!invitation.legacyCode || row.code === invitation.legacyCode)) || null;
+    }
+
+    function openSharedActivity() {
+      const current = readStudentActivity();
+      if (current || !invitation.lesson || invitation.legacyCode || invitation.lesson.length > 4000) return current;
+      let settings;
+      try {
+        const binary = atob(invitation.lesson.replace(/-/g, '+').replace(/_/g, '/'));
+        settings = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0))));
+      } catch {
+        return null;
+      }
+      if (!Array.isArray(settings)) return null;
+      const [title, mode, mission, allowPresentation, allowReflection] = settings;
+      if (typeof title !== 'string' || !title.trim() || title.length > 100 || !['free', 'mission'].includes(mode)) return null;
+      const missionFields = { career: 80, university: 100, department: 100, reason: 400 };
+      const sharedMission = Object.fromEntries(Object.entries(missionFields).map(([name, limit]) => {
+        const value = mission?.[name];
+        return [name, typeof value === 'string' ? value.slice(0, limit) : ''];
+      }));
+      if (mode === 'mission' && !sharedMission.career.trim()) return null;
+      return updateLocalData((data) => {
+        const existing = data.activities.find((row) => row.join_key === invitation.key);
+        if (existing || data.retiredLinks?.includes(invitation.key)) return existing || null;
+        const activity = {
+          id: uid(), title, join_key: invitation.key, status: 'active', studentCopy: true,
+          curriculum: { templateId: 'default', title: DEFAULT_TEMPLATE.title, school: DEFAULT_TEMPLATE.school, semesters: DEFAULT_TEMPLATE.semesters },
+          mode, mission: mode === 'mission' ? sharedMission : {}, open_through: 5,
+          allow_presentation: allowPresentation === true, allow_reflection: allowReflection === true, presentation_order: [], created_at: new Date().toISOString(),
+        };
+        data.activities.push(activity);
+        return activity;
+      });
+    }
+
+    function readStudentParticipant() {
+      return readLocalData().participants.find((row) => row.activity_id === student.activity.id && row.id === studentDeviceId()) || null;
+    }
+
+    async function connectStudent(nickname) {
+      return updateLocalData((rows) => {
+        const activity = rows.activities.find((row) => row.id === student.activity.id && row.status === 'active');
+        if (!activity) throw new Error('수업이 종료됐어요.');
+        const id = studentDeviceId();
+        const roster = rows.participants.filter((row) => row.activity_id === activity.id);
+        if (roster.some((row) => row.id === id)) return roster.find((row) => row.id === id);
+        if (roster.some((row) => normalize(row.nickname) === normalize(nickname))) throw new Error('이미 사용 중인 닉네임이에요.');
+        const participant = { id, activity_id: activity.id, nickname, draft: newDraft(), draft_version: 0, submission: null, version: 0, present: false, joined_at: new Date().toISOString() };
+        rows.participants.push(participant);
+        return participant;
+      });
+    }
+
+    async function writeStudentDraft(draft, submit, revision) {
+      return updateLocalData((rows) => {
+        const activity = rows.activities.find((row) => row.id === student.activity.id && row.status === 'active');
+        if (!activity) throw new Error('수업이 종료됐어요.');
+        const participant = rows.participants.find((row) => row.activity_id === activity.id && row.id === student.participant.id);
+        if (!participant || participant.draft_version !== revision) throw new Error('다른 탭에서 응답이 변경됐어요. 화면을 새로고침해 주세요.');
+        participant.draft = draft;
+        participant.draft_version++;
+        if (submit) {
+          participant.submission = draft;
+          participant.version++;
+          participant.present = Boolean(draft.present && activity.allow_presentation);
+          participant.submitted_at = new Date().toISOString();
+        }
+        return participant;
+      });
+    }
+
+    function displayError(error) {
+      const messages = {
+        teacher_required: '교사 화면에 다시 입장해 주세요.',
+        activity_unavailable: '참여할 수 없는 수업이에요.',
+        nickname_taken: '이미 사용 중인 닉네임이에요.',
+        activity_closed: '수업이 종료됐어요.',
+        invalid_count: '현재 발표 희망자 수에 맞춰 추첨 인원을 확인해 주세요.',
+        invalid_response: '과목 선택 조건과 진로 입력을 확인해 주세요.',
+        stale_draft: '다른 탭에서 응답이 변경됐어요. 화면을 새로고침해 주세요.',
+        'Failed to fetch': '연결을 확인한 뒤 다시 시도해 주세요.',
+      };
+      return messages[error.message] || (/^[a-z0-9_\s.,:()'-]+$/i.test(error.message) ? '요청을 완료하지 못했어요. 다시 시도해 주세요.' : error.message);
+    }
+    // Teacher access, saved curricula and live teaching
+    function renderLanding() {
+      closePicker();
+      document.body.dataset.role = 'teacher';
+      app.innerHTML = `<div class="landing"><header class="landing-header">${brand(true)}${button('설정', 'open-settings', { glyph: 'settings' })}</header>
+        <main class="landing-main"><section class="entry"><span class="chip">${icon('screen')} 교사 화면</span>
+        <h1>나의 미래,<span>나의 선택!</span></h1>
+        ${button(`수업 시작하기 ${icon('right')}`, 'start-class', { className: 'primary entry-button' })}
+        </section><div class="art-panel">${roadArt()}</div></main>${siteCredit()}</div>`;
+    }
+
+    async function loadTeacher() {
+      const rows = readLocalData();
+      teacher.rooms = rows.activities.filter((room) => !room.studentCopy);
+      teacher.templates = rows.templates;
+    }
+
+    async function loadRoster(activityId = teacher.room?.id) {
+      if (!activityId) return [];
+      return readLocalData().participants.filter((row) => row.activity_id === activityId);
+    }
+
+    async function refreshRoom() {
+      if (!teacher.room || !['activity', 'archive-room'].includes(teacher.tab)) return;
+      const id = teacher.room.id;
+      const [roster, room] = await Promise.all([
+        loadRoster(),
+        readLocalData().activities.find((row) => row.id === id),
+      ]);
+      if (teacher.room?.id !== id || !['activity', 'archive-room'].includes(teacher.tab)) return;
+      teacher.students = roster;
+      if (room) teacher.room = room;
+      renderRoster();
+    }
+
+    function teacherHeader(title, subtitle, actions = '') {
+      return `<header class="desk-head"><div class="stack" style="gap:5px"><p class="small">${subtitle}</p><h1>${esc(title)}</h1></div><div class="inline">${actions}</div></header>`;
+    }
+
+    function renderTeacher() {
+      closePicker();
+      document.body.dataset.role = 'teacher';
+      const tabs = [['settings', '수업 기본값', 'settings'], ['templates', '편제표 사전 등록', 'grid'], ['archives', '저장한 결과', 'archive']];
+      const live = teacher.tab === 'activity';
+      const active = teacher.tab === 'editor' ? 'templates' : teacher.tab === 'archive-room' ? 'archives' : teacher.tab;
+      const [header, content] = teacher.tab === 'editor' ? editorMarkup()
+        : live || teacher.tab === 'archive-room' ? activityMarkup()
+        : teacher.tab === 'archives' ? archiveMarkup() : teacher.tab === 'settings' ? classSettingsMarkup() : templatesMarkup();
+      app.innerHTML = `<div class="teacher${live ? ' teacher-live' : ''}"><header class="teacher-header">${brand(true)}<div class="inline"><span class="chip lavender">이 브라우저에 저장</span>${button('메인 화면', 'leave-teacher', { className: 'quiet', glyph: 'left' })}</div></header>
+        ${live ? '' : `<nav class="teacher-nav" aria-label="설정 메뉴">${tabs.map(([id, label, glyph]) => button(label, 'teacher-tab', { glyph, data: id, attrs: current(active === id) })).join('')}</nav>`}
+        <main class="desk">${header}<div class="desk-body">${content}</div></main>${siteCredit()}</div>`;
+    }
+
+    function resolveTemplate(id) {
+      return id === 'default' ? DEFAULT_TEMPLATE : teacher.templates.find((row) => row.id === id);
+    }
+
+    function templatesMarkup() {
+      const page = paginate([DEFAULT_TEMPLATE, ...teacher.templates], teacher.page, innerWidth <= 650 ? 3 : 4);
+      teacher.page = page.index;
+      const header = teacherHeader('편제표 사전 등록', '학기별 필수과목과 선택 과목군을 준비해요.', button('새 편제표', 'edit-template', { className: 'primary', glyph: 'plus' }));
+      const cards = page.rows.map((template) => {
+        const count = template.semesters.reduce((n, semester) => n + semester.groups.length, 0);
+        const isDefault = template.id === 'default';
+        const kind = isDefault ? '<span class="chip">기본 편제표</span>' : '<span class="chip lavender">저장됨</span>';
+        const content = `${kind}<h2>${esc(template.title)}</h2><p class="small">6개 학기 · 선택 과목군 ${count}개</p>
+          <div class="inline">${button(isDefault ? '열기·복제' : '편집', 'edit-template', { data: template.id, glyph: 'pencil' })}</div>`;
+        if (!isDefault) return `<article class="panel template">${content}</article>`;
+        return `<article class="panel template-default"><div class="template">${content}</div><div class="default-semesters" aria-label="기본 편제표 학기">
+          ${template.semesters.map((semester, index) => button(`<strong>${semesterName(index)}</strong><span class="small">${semester.groups.length ? `선택 과목군 ${semester.groups.length}개` : `필수 ${semester.required.length}과목`}</span>`, 'open-default-semester', { data: index })).join('')}
+          </div></article>`;
+      }).join('');
+      return [header, `<div class="stack paged"><div class="cards page-items">${cards}</div>${pager(page, 'teacher-page')}</div>`];
+    }
+
+    function editTemplate(id, semester = 0) {
+      const base = id ? resolveTemplate(id) : null;
+      teacher.editor = base ? clone(base) : { id: '', title: '', school: '', semesters: Array.from({ length: 6 }, blankSemester) };
+      teacher.semester = semester;
+      teacher.page = 0;
+      teacher.tab = 'editor';
+      renderTeacher();
+    }
+
+    function pullEditor() {
+      const form = document.querySelector('#editor');
+      if (!form) return;
+      const data = new FormData(form);
+      teacher.editor.title = String(data.get('title') || '').trim();
+      teacher.editor.school = String(data.get('school') || '').trim();
+      for (const field of ['minCredits', 'maxCredits']) {
+        const value = data.get(field);
+        teacher.editor.semesters[teacher.semester][field] = value === '' ? null : Number(value);
+      }
+    }
+
+    function semesterTabs(index, action, access = 5, completed = []) {
+      return `<nav class="segment" style="--count:6" aria-label="학기 선택">${schoolYears.map((label, n) => button(label, action, { data: n, className: completed.includes(n) ? 'is-done' : '', attrs: `${current(index === n)} aria-label="${semesterName(n)}" ${disabled(n > access)}` })).join('')}</nav>`;
+    }
+
+    function editorMarkup() {
+      const editable = teacher.editor;
+      const semester = editable.semesters[teacher.semester];
+      const cards = [{ id: 'required', name: '필수과목', courses: semester.required }, ...semester.groups];
+      const page = paginate(cards, teacher.page, innerWidth <= 650 ? 3 : 4);
+      teacher.page = page.index;
+      const header = teacherHeader(editable.id === 'default' ? '원주여고 편제표' : '편제표 편집', '편집할 학기를 선택하세요.', `${button('목록', 'teacher-tab', { data: 'templates', glyph: 'left' })}${button(editable.id === 'default' ? '사본 저장' : '저장', 'submit-editor', { className: 'primary', glyph: 'check' })}`);
+      const groupCards = page.rows.map((item) => `<article class="panel template"><h2>${esc(item.name)}</h2><p class="small">${item.courses.length}과목 ${item.id === 'required' ? '' : `· ${item.min === item.max ? item.min : `${item.min}~${item.max}`}개 선택`}</p>
+        ${item.courses.length ? `<p class="small clip" title="${esc(item.courses.map((course) => course.name).join(', '))}">${esc(item.courses.map((course) => course.name).join(' · '))}</p>` : ''}
+        <div class="inline">${button('과목 편집', 'edit-group', { data: item.id, glyph: 'pencil' })}</div></article>`).join('');
+      return [header, `<form class="stack paged" id="editor" data-form="save-template" novalidate>
+        <div class="editor-meta"><label class="field">편제표 제목<input class="input" name="title" value="${esc(editable.title)}" maxlength="100" required></label>
+        <label class="field">학교명<input class="input" name="school" value="${esc(editable.school)}" maxlength="80"></label></div>
+        ${semesterTabs(teacher.semester, 'teacher-semester')}
+        <div class="inline spread"><span class="chip">${semesterName(teacher.semester)}</span><div class="inline">${button('학기 복사', 'copy-semester', { glyph: 'copy' })}${button('과목군 추가', 'edit-group', { glyph: 'plus' })}</div></div>
+        <div class="cards page-items">${groupCards}</div>
+        <details><summary class="small disclosure">${icon('chevron')} 학기별 학점 기준</summary><div class="two-fields">
+          ${stepper('최소 학점', 'minCredits', { min: 0, max: 300, value: semester.minCredits })}
+          ${stepper('최대 학점', 'maxCredits', { min: 0, max: 300, value: semester.maxCredits })}
+        </div></details>${notice()}${pager(page, 'teacher-page')}
+      </form>`];
+    }
+
+    function editableCourseRow(course = {}) {
+      return `<div class="course-editor-row">
+        <span class="search-field">${icon('search')}<input class="input" name="subject" aria-label="과목명" data-subject-search role="combobox"
+          aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" autocomplete="off" maxlength="100"
+          value="${esc(course.name)}" placeholder="과목명 입력"></span>
+        <input class="input" type="number" name="credits" aria-label="학점" min="0" max="20" step="1" inputmode="numeric" value="${esc(course.credits)}" placeholder="–">
+        ${button('삭제', 'remove-subject', { className: 'danger', attrs: 'aria-label="이 과목 삭제"' })}
+      </div>`;
+    }
+
+    function groupForm(id) {
+      pullEditor();
+      const semester = teacher.editor.semesters[teacher.semester];
+      const group = id === 'required' ? { id, name: '필수과목', courses: semester.required } : semester.groups.find((item) => item.id === id);
+      const courses = group?.courses || [];
+      showDialog(group?.name || '선택 과목군 추가', `<form class="stack" data-form="save-group" data-group="${esc(id)}" novalidate>
+        ${id !== 'required' ? `<label class="field">과목군 이름<input class="input" name="name" required maxlength="70" value="${esc(group?.name || '')}"></label>
+        <div class="two-fields">${stepper('최소 선택', 'min', { min: 0, max: 80, value: group?.min ?? 1, required: true })}
+        ${stepper('최대 선택', 'max', { min: 0, max: 80, value: group?.max ?? 1, required: true })}</div>` : ''}
+        <div class="stack">
+          <div class="course-editor-columns small" aria-hidden="true"><span>과목명</span><span>학점</span></div>
+          <div class="course-editor-list">${courses.length ? courses.map(editableCourseRow).join('') : editableCourseRow()}</div>
+        </div>
+        <div class="dialog-footer course-editor-actions">${notice()}${button('과목 추가', 'append-subject', { glyph: 'plus' })}
+          ${id && id !== 'required' ? button('과목군 삭제', 'remove-group', { className: 'danger', data: id }) : ''}${submitButton('적용')}</div>
+      </form>`);
+    }
+
+    function readGroupCourses(form, previousCourses) {
+      const previous = new Map(previousCourses.map((course) => [subjectKey(course.name), course]));
+      return [...form.querySelectorAll('.course-editor-row')].flatMap((row) => {
+        const field = row.querySelector('[name="subject"]');
+        const name = field.value.trim();
+        const value = row.querySelector('[name="credits"]').value;
+        if (!name && value === '') return [];
+        if (!name) {
+          field.setAttribute('aria-invalid', 'true');
+          field.focus();
+          throw new Error('과목명을 입력해 주세요.');
+        }
+        const credits = value === '' ? null : Number(value);
+        const key = subjectKey(name);
+        const existing = previous.get(key);
+        if (existing) return [{ ...existing, name, credits }];
+        const course = catalog.get(key);
+        return [{ id: course?.id || uid(), name, category: course?.category || '기타', description: '', credits }];
+      });
+    }
+
+    async function persistTemplate() {
+      pullEditor();
+      const template = teacher.editor;
+      if (!template.title) throw new Error('편제표 제목을 입력해 주세요.');
+      const issue = templateIssue(template);
+      if (issue) throw new Error(issue);
+      const isDefault = template.id === 'default';
+      const copy = { id: !isDefault && template.id ? template.id : uid(), title: template.title, school: template.school, semesters: template.semesters, updated_at: new Date().toISOString() };
+      updateLocalData((rows) => {
+        rows.templates = [copy, ...rows.templates.filter((row) => row.id !== copy.id)];
+      });
+      await loadTeacher();
+      teacher.editor = null;
+      teacher.tab = 'templates';
+      teacher.page = 0;
+      renderTeacher();
+      showToast(isDefault ? '기본 편제표의 사본을 저장했어요.' : '편제표를 저장했어요.');
+    }
+
+    function readClassSettings() {
+      try {
+        return { ...defaultClassSettings, ...JSON.parse(localStorage.getItem(classSettingsStorage)) };
+      } catch {
+        return defaultClassSettings;
+      }
+    }
+
+    function classSettingsMarkup() {
+      const settings = readClassSettings();
+      const { mission } = settings;
+      const templates = [DEFAULT_TEMPLATE, ...teacher.templates].map((template) => choice(template.id, template.title));
+      return [teacherHeader('수업 기본값', '메인 화면에서 수업을 시작할 때 사용해요.'), `<form class="panel stack class-settings" data-form="class-settings" novalidate>
+        <label class="field">수업 제목<input class="input" name="title" maxlength="100" required value="${esc(settings.title)}"></label>
+        ${picker('기본 편제표', 'templateId', templates, settings.templateId, { searchable: true })}
+        ${picker('진로 방식', 'mode', [choice('free', '학생이 진로 선택'), choice('mission', '교사가 진로 지정')], settings.mode, { attrs: 'data-mission-toggle' })}
+        <div class="stack" data-mission ${settings.mode === 'mission' ? '' : 'hidden'}>
+          <label class="field">지정 진로<input class="input" name="career" maxlength="80" value="${esc(mission.career)}"></label>
+          ${catalogSelects(mission.university, mission.department)}
+          <label class="field">미션 안내<textarea class="input" name="reason" maxlength="400">${esc(mission.reason)}</textarea></label>
+        </div>
+        ${checkbox('presentation', '발표 희망자 받기', settings.presentation)}
+        ${checkbox('reflection', '제출 전 한 줄 소감 받기', settings.reflection)}
+        ${notice()}<div class="dialog-footer">${submitButton('기본값 저장')}</div>
+      </form>`];
+    }
+
+    function checkedClassTemplate(settings) {
+      const template = resolveTemplate(settings.templateId);
+      if (!template) throw new Error('설정에서 기본 편제표를 선택해 주세요.');
+      if (!settings.title) throw new Error('수업 제목을 입력해 주세요.');
+      if (settings.mode === 'mission' && !settings.mission.career) throw new Error('지정 진로를 입력해 주세요.');
+      const issue = templateIssue(template, true);
+      if (issue) throw new Error(issue);
+      return template;
+    }
+
+    function saveClassSettings(_, data) {
+      const settings = {
+        templateId: String(data.get('templateId')),
+        title: String(data.get('title')).trim(),
+        mode: String(data.get('mode')),
+        mission: {
+          career: String(data.get('career') || '').trim(),
+          university: String(data.get('university') || ''),
+          department: String(data.get('department') || ''),
+          reason: String(data.get('reason') || '').trim(),
+        },
+        presentation: data.has('presentation'),
+        reflection: data.has('reflection'),
+      };
+      checkedClassTemplate(settings);
+      localStorage.setItem(classSettingsStorage, JSON.stringify(settings));
+      showToast('수업 기본값을 저장했어요.');
+    }
+
+    async function createActivity() {
+      const settings = readClassSettings();
+      const template = checkedClassTemplate(settings);
+      const { title, mode, mission, presentation, reflection } = settings;
+      const activity = {
+        id: uid(), title, join_key: token(), status: 'active', curriculum: { templateId: template.id, title: template.title, school: template.school, semesters: template.semesters },
+        mode, mission: mode === 'mission' ? mission : {}, open_through: 5,
+        allow_presentation: presentation, allow_reflection: reflection, presentation_order: [], created_at: new Date().toISOString(),
+      };
+      updateLocalData((rows) => {
+        rows.activities.unshift(activity);
+      });
+      teacher.rooms.unshift(activity);
+      await openRoom(activity, []);
+    }
+
+    const qrCache = new Map();
+    function qrImage(activity) {
+      const link = activityUrl(activity);
+      if (!qrCache.has(link)) {
+        try {
+          const qr = qrcode(0, link.length > 1800 ? 'L' : 'M');
+          qr.addData(link, 'Byte');
+          qr.make();
+          qrCache.set(link, qr.createDataURL(7, 28));
+        } catch {
+          return '<p class="small">참여 링크를 복사해 학생에게 전달해 주세요.</p>';
+        }
+      }
+      return `<img class="qr-image" src="${qrCache.get(link)}" alt="${esc(activity.title)} 학생 참여 QR 코드">`;
+    }
+
+    async function openRoom(room, roster) {
+      teacher.room = room;
+      teacher.tab = room.status === 'saved' ? 'archive-room' : 'activity';
+      teacher.page = 0;
+      teacher.students = roster ?? await loadRoster();
+      renderTeacher();
+    }
+
+    let drawInProgress = false;
+    const presentationCandidates = (students) => students.filter((row) => row.submission && row.present);
+
+    function renderRoster() {
+      const target = document.querySelector('#room-roster');
+      if (!target) return;
+      const scrollTop = target.querySelector('.roster-groups').scrollTop;
+      target.innerHTML = rosterMarkup();
+      target.querySelector('.roster-groups').scrollTop = scrollTop;
+    }
+
+    function rosterGroup(title, rows, emptyText, glyph = '') {
+      return `<section class="roster-group${glyph ? ' roster-volunteers' : ''}" aria-label="${title}">
+        <h3>${glyph ? icon(glyph) : ''}${title} <span class="small">${rows.length}명</span></h3>
+        ${rows.length ? `<div class="list">${rows.map((row) => `<div class="item"><div class="item-text"><strong class="clip">${esc(row.nickname)}</strong>
+          ${row.submission ? `<span class="small">제출 ${esc(row.version)}차</span>` : ''}</div>
+          ${row.submission ? button('응답 보기', 'view-response', { data: row.id }) : ''}</div>`).join('')}</div>` : `<p class="small">${emptyText}</p>`}
+      </section>`;
+    }
+
+    function rosterMarkup() {
+      const room = teacher.room;
+      const students = teacher.students;
+      const finished = students.filter((row) => row.submission);
+      const candidates = presentationCandidates(finished);
+      const completed = finished.filter((row) => !row.present);
+      const inProgress = students.filter((row) => !row.submission);
+      const active = room.status === 'active';
+      const presenters = room.presentation_order || [];
+      const hasPresentation = finished.some((row) => presenters.includes(row.id));
+      return `<div class="summary">${[['참여', students.length], ['제출', finished.length], ['발표 희망', candidates.length]].map(([label, value]) => `<div class="metric"><span class="small">${label}</span><strong>${value}</strong></div>`).join('')}</div>
+        <div class="inline spread"><h2>참여 학생</h2><div class="inline">
+        ${active ? button('학생 Excel 가져오기', 'import-results', { glyph: 'archive' }) : ''}
+        ${active && room.allow_presentation ? button('발표자 추첨', 'draw-form', { glyph: 'star', attrs: disabled(!candidates.length || drawInProgress) }) : ''}
+        ${hasPresentation ? button('발표 보기', 'present', { glyph: 'screen', attrs: disabled(drawInProgress) }) : ''}</div></div>
+        <div class="roster-groups page-items">
+          ${room.allow_presentation || candidates.length ? rosterGroup('발표 희망', candidates, '아직 발표를 희망한 학생이 없어요.', 'hand-raise') : ''}
+          ${rosterGroup('제출 완료', completed, '발표 희망 외 제출이 아직 없어요.')}
+          ${inProgress.length ? rosterGroup('선택 중', inProgress) : ''}
+        </div>`;
+    }
+
+    function activityMarkup() {
+      const room = teacher.room;
+      const active = room.status === 'active';
+      const header = teacherHeader(room.title, active ? '수업 진행 중' : '저장한 수업', active ? button('수업 종료', 'end-form', { className: 'danger' }) : button('결과 목록', 'teacher-tab', { data: 'archives', glyph: 'left' }));
+      const qrPanel = active ? `<section class="panel qr-panel"><h2>학생 참여 QR</h2>${qrImage(room)}
+        <div class="inline">${button('QR 확대', 'enlarge-qr')}${button('링크 복사', 'copy-link', { glyph: 'copy' })}</div>
+        <a class="button" href="${esc(activityUrl(room))}" target="_blank" rel="noopener">${usesBuiltInCurriculum(room) ? '학생 화면 열기 ↗' : '같은 브라우저에서 학생 화면 열기 ↗'}</a>
+        ${usesBuiltInCurriculum(room) ? '<p class="small">다른 기기에서 제출한 학생은 Excel 파일을 전달해 주세요.</p>' : ''}
+        </section>` : `<section class="panel stack"><h2>수업 기록</h2><p class="small">${esc(room.curriculum.title)}</p><p class="small">${dateText(room.ended_at)} 종료</p>${button('Excel 내려받기', 'export-results', { className: 'primary' })}${button('학생 Excel 가져오기', 'import-results', { glyph: 'archive' })}${button('저장 자료 삭제', 'delete-archive', { className: 'danger', data: room.id })}</section>`;
+      return [header, `<div class="room">${qrPanel}<section class="panel stack paged" id="room-roster">${rosterMarkup()}</section></div>`];
+    }
+
+    function archiveMarkup() {
+      const rows = teacher.rooms.filter((room) => room.status === 'saved');
+      const page = paginate(rows, teacher.page, 5);
+      teacher.page = page.index;
+      return [teacherHeader('저장한 결과', '수업별 제출 자료를 다시 볼 수 있어요.'), rows.length ? `<div class="panel stack paged"><div class="list page-items">${page.rows.map((row) => `<div class="item">
+        <div class="item-text"><strong class="clip">${esc(row.title)}</strong><span class="small">${dateText(row.ended_at)}</span></div>
+        <div class="inline archive-actions">${button('결과 보기', 'open-room', { data: row.id })}${button('삭제', 'delete-archive', { className: 'danger', data: row.id, attrs: `aria-label="${esc(row.title)} 결과 삭제"` })}</div>
+        </div>`).join('')}</div>${pager(page, 'teacher-page')}</div>` : empty('archive', '저장한 결과가 없어요')];
+    }
+
+    function deleteArchiveForm(id) {
+      const archive = teacher.rooms.find((room) => room.id === id && room.status === 'saved');
+      if (!archive) throw new Error('삭제할 수업을 찾을 수 없어요.');
+      showDialog('저장한 결과 삭제', `<form class="stack" data-form="delete-archive" data-room="${esc(id)}">
+        <p><strong>${esc(archive.title)}</strong> 수업의 제출 결과를 삭제할까요?</p>
+        ${notice()}<div class="dialog-footer">${button('취소', 'close-dialog')}<button type="submit" class="button danger">삭제하기</button></div>
+      </form>`);
+    }
+
+    async function finishRoom(save, target = teacher.room) {
+      const { id, status } = target;
+      updateLocalData((data) => {
+        if (save) {
+          const room = data.activities.find((row) => row.id === id);
+          if (!room) throw new Error('수업을 찾을 수 없어요.');
+          room.status = 'saved';
+          room.ended_at = new Date().toISOString();
+          data.participants = data.participants.filter((row) => row.activity_id !== id || row.submission);
+          data.participants.filter((row) => row.activity_id === id).forEach((row) => { row.draft = {}; });
+        } else {
+          data.retiredLinks = [...(data.retiredLinks || []), target.join_key];
+          data.activities = data.activities.filter((row) => row.id !== id);
+          data.participants = data.participants.filter((row) => row.activity_id !== id);
+        }
+      });
+      dialog.close();
+      if (save) await loadTeacher();
+      else teacher.rooms = teacher.rooms.filter((room) => room.id !== id);
+      if (!save && status === 'active') {
+        leaveTeacher();
+        showToast('수업을 종료했어요.');
+        return;
+      }
+      teacher.room = null;
+      teacher.tab = 'archives';
+      if (save) teacher.page = 0;
+      renderTeacher();
+      showToast(save ? '수업을 종료하고 결과를 저장했어요.' : '저장한 결과를 삭제했어요.');
+    }
+
+    function responseMarkup(room, row) {
+      const response = row.submission;
+      const career = personCareer(room, response);
+      const subjects = allSelected(room, response);
+      return `<div class="stack"><h3>${esc(career.career || '진로 탐색 중')}</h3><p class="small">${esc([career.university, career.department].filter(Boolean).join(' · '))}</p>
+        ${career.reason ? `<p>${esc(career.reason)}</p>` : ''}${schoolYears.map((_, index) => `<div class="result-card"><strong>${semesterName(index)}</strong><p>${esc(subjects.filter((course) => course.semester === index).map((course) => course.name).join(' · '))}</p></div>`).join('')}
+        ${response.reflection ? `<p class="small">한 줄 소감 · ${esc(response.reflection)}</p>` : ''}</div>`;
+    }
+
+    function drawForm(count = 1) {
+      const total = presentationCandidates(teacher.students).length;
+      if (!total) {
+        showDialog('발표자 추첨', '<p class="small">아직 발표를 희망한 학생이 없어요.</p>');
+        return;
+      }
+      showDialog('발표자 추첨', `<form class="stack" data-form="draw" novalidate>${stepper('추첨할 인원', 'count', { min: 1, max: total, value: Math.min(count, total), required: true, hint: `희망자 ${total}명` })}
+        ${notice()}<div class="dialog-footer">${submitButton('추첨하기')}</div></form>`);
+      dialog.querySelector('[name="count"]').focus();
+    }
+
+    async function selectPresenters(roomId, count) {
+      return updateLocalData((data) => {
+        const room = data.activities.find((item) => item.id === roomId && item.status === 'active' && item.allow_presentation);
+        if (!room) throw new Error('activity_unavailable');
+        const choices = presentationCandidates(data.participants.filter((row) => row.activity_id === roomId)).map((row) => row.id);
+        if (count > choices.length) throw new Error('invalid_count');
+        for (let i = choices.length - 1; i > 0; i--) {
+          const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+          [choices[i], choices[j]] = [choices[j], choices[i]];
+        }
+        room.presentation_order = choices.slice(0, count);
+        return room.presentation_order;
+      });
+    }
+
+    async function drawPresenters(count) {
+      const room = teacher.room;
+      if (drawInProgress) return;
+      if (room?.status !== 'active' || !room.allow_presentation) throw new Error('activity_unavailable');
+      if (!Number.isInteger(count) || count < 1) throw new Error('invalid_count');
+      drawInProgress = true;
+      renderRoster();
+      const total = presentationCandidates(teacher.students).length;
+      const tickets = Array.from({ length: 8 }, (_, index) => `<span class="draw-ticket" style="--angle:${index * 45}deg">${icon('star')}</span>`).join('');
+      showDialog('발표자 추첨', `<div class="draw-stage">
+        <div class="draw-scene" aria-hidden="true"><div class="draw-platform"></div><div class="draw-carousel"><div class="draw-orb"></div>${tickets}</div></div>
+        <div class="draw-signal"><p role="status">희망자 ${total}명 중 ${count}명 추첨 중</p><div class="draw-progress" aria-hidden="true"></div></div>
+      </div>`, 'drawing');
+      const stage = dialog.querySelector('.draw-stage');
+      const spin = stage.querySelector('.draw-carousel').getAnimations()[0];
+      let order;
+      try {
+        [order] = await Promise.all([selectPresenters(room.id, count), spin?.finished.catch(() => {})]);
+        if (teacher.room?.id !== room.id || teacher.room.status !== 'active') return;
+        teacher.room.presentation_order = order;
+        const latest = await loadRoster(room.id).catch(() => null);
+        if (teacher.room?.id !== room.id || teacher.room.status !== 'active') return;
+        if (latest) teacher.students = latest;
+        teacher.room.presentation_order = order;
+        if (dialog.open && stage.isConnected) {
+          if (!order.every((id) => teacher.students.some((row) => row.id === id && row.submission))) {
+            dialog.close();
+            throw new Error('추첨 결과를 저장했어요. 학생 제출을 불러오는 대로 발표 보기에서 확인할 수 있어요.');
+          }
+          showPresentation();
+        }
+      } catch (error) {
+        if (!order && dialog.open && stage.isConnected) {
+          drawForm(count);
+          setError(dialog, displayError(error));
+        } else throw error;
+      } finally {
+        drawInProgress = false;
+        renderRoster();
+      }
+    }
+
+    const presentationCategories = new Map([
+      ['국어', 0], ['수학', 1], ['영어', 2], ['사회(역사/도덕 포함)', 3], ['사회', 3], ['과학', 4],
+      ['예술', 5], ['체육', 6], ['예체능', 5], ['기술·가정', 7], ['정보', 8], ['제2외국어', 9], ['한문', 10], ['교양', 11],
+    ]);
+    const presentationMatchOrder = { reflected: 0, related: 1, '': 2 };
+    const presentationGradeIcons = ['sprout', 'water', 'sun'];
+
+    function presentationCourse(course) {
+      const label = course.match === 'reflected' ? '반영과목' : '관련과목';
+      const badge = course.match ? `<span class="presentation-badge ${course.match}">${label}</span>` : '';
+      return `<li ${course.required ? 'data-required' : ''}><strong class="presentation-course-name"><span class="${course.match ? 'highlight-' + course.match : ''}">${esc(course.name)}</span></strong>${badge}</li>`;
+    }
+
+    function presentationBoard(courses, includeRequired, expanded) {
+      const panels = schoolYears.map((_, semester) => {
+        const list = courses[semester].filter((course) => includeRequired || !course.required);
+        const name = semesterName(semester);
+        return `<details class="presentation-semester" data-semester="${semester}" ${expanded.has(semester) ? 'open' : ''}>
+          <summary aria-label="${name}"><span>${semester % 2 + 1}학기</span><span class="presentation-term-count">${list.length}과목</span>${icon('chevron')}</summary>
+          ${list.length ? `<ul class="presentation-courses" aria-label="${name} 과목">${list.map(presentationCourse).join('')}</ul>`
+            : `<p class="presentation-empty">${!includeRequired && courses[semester].length ? '필수선택 포함을 체크하면 볼 수 있어요.' : '표시할 과목이 없어요.'}</p>`}
+        </details>`;
+      });
+      return presentationGradeIcons.map((gradeIcon, index) => `<section class="presentation-grade" aria-labelledby="presentation-grade-${index}">
+        <h3 id="presentation-grade-${index}"><span class="presentation-grade-icon ${gradeIcon}" aria-hidden="true"></span>${index + 1}학년</h3>
+        ${panels[index * 2]}${panels[index * 2 + 1]}
+      </section>`).join('');
+    }
+
+    function showPresentation() {
+      const room = teacher.room;
+      const submissions = new Map(teacher.students.filter((row) => row.submission).map((row) => [row.id, row]));
+      const presenters = (room.presentation_order || []).flatMap((id) => {
+        const row = submissions.get(id);
+        if (!row) return [];
+        const career = personCareer(room, row.submission);
+        const matchFor = subjectMatcher(feedbackFor(room, row.submission), career);
+        const courses = schoolYears.map(() => []);
+        for (const course of allSelected(room, row.submission)) {
+          const key = subjectKey(course.name);
+          const category = presentationCategories.get(course.category) ?? presentationCategories.get(catalog.get(key)?.category) ?? presentationCategories.size;
+          courses[course.semester].push({ ...course, category, match: matchFor(key) });
+        }
+        for (const semester of courses) {
+          semester.sort((a, b) => a.category - b.category || presentationMatchOrder[a.match] - presentationMatchOrder[b.match]);
+        }
+        return [{
+          name: row.nickname, career: [...new Set([career.career, career.department].filter(Boolean))].join(' · '),
+          courses, explanation: row.submission.reflection || '',
+        }];
+      });
+      if (!presenters.length) throw new Error('발표할 학생의 제출을 찾을 수 없어요.');
+      const fullscreen = document.fullscreenEnabled ? button('전체화면', 'presentation-fullscreen', { glyph: 'screen', attrs: 'aria-pressed="false"' }) : '';
+      const navigation = `<label class="presentation-required-toggle"><input type="checkbox" data-presentation-required>필수선택 포함</label>
+        <nav class="inline" aria-label="발표자 이동">
+          <button type="button" class="button square" data-presentation-direction="-1" aria-label="이전 학생">${icon('right')}</button>
+          <span class="presentation-counter" aria-live="polite"></span>
+          <button type="button" class="button square" data-presentation-direction="1" aria-label="다음 학생">${icon('right')}</button>
+        </nav>${fullscreen}`;
+      showDialog('선택과목 발표', `<div class="presentation-body" tabindex="0" role="region" aria-label="학기별 과목">
+        <div class="presentation-board"></div>
+        <section class="presentation-note" hidden><h3>나만의 과목 선택 설명</h3><p></p></section>
+      </div>`, 'presentation', navigation);
+      const screen = dialog.querySelector('.presentation-screen');
+      const name = screen.querySelector('.presentation-name');
+      const careerLine = screen.querySelector('.presentation-career');
+      const board = screen.querySelector('.presentation-board');
+      const note = screen.querySelector('.presentation-note');
+      const noteText = note.querySelector('p');
+      const include = screen.querySelector('[data-presentation-required]');
+      const previous = screen.querySelector('[data-presentation-direction="-1"]');
+      const next = screen.querySelector('[data-presentation-direction="1"]');
+      const counter = screen.querySelector('.presentation-counter');
+      let current = 0;
+
+      function render(expanded) {
+        const presenter = presenters[current];
+        name.textContent = presenter.name;
+        careerLine.textContent = presenter.career;
+        careerLine.hidden = !presenter.career;
+        counter.textContent = `${current + 1} / ${presenters.length}`;
+        previous.disabled = current === 0;
+        next.disabled = current === presenters.length - 1;
+        board.innerHTML = presentationBoard(presenter.courses, include.checked, expanded);
+        note.hidden = !presenter.explanation;
+        noteText.textContent = presenter.explanation;
+      }
+
+      const openSemesters = () => new Set([...board.querySelectorAll('details[open]')].map((panel) => Number(panel.dataset.semester)));
+      function move(direction) {
+        const target = current + direction;
+        if (!presenters[target]) return;
+        current = target;
+        render(openSemesters());
+      }
+
+      previous.addEventListener('click', () => move(-1));
+      next.addEventListener('click', () => move(1));
+      include.addEventListener('change', () => render(openSemesters()));
+      screen.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        move(event.key === 'ArrowLeft' ? -1 : 1);
+      });
+      render(new Set([0, 1]));
+    }
+
+    function togglePresentationFullscreen() {
+      const screen = dialog.querySelector('.presentation-screen');
+      return document.fullscreenElement === screen ? document.exitFullscreen() : screen.requestFullscreen();
+    }
+
+    function downloadWorkbook(room, students, filename, submission) {
+      const summary = [['수업', '닉네임', '진로', '대학', '학과', '제출 버전', '발표 희망', ...schoolYears.map((_, index) => semesterName(index)), '과목 선택 설명']];
+      const detail = [['수업', '닉네임', '학기', '과목', '교과군', '구분', '학점']];
+      for (const row of students) {
+        if (!row.submission) continue;
+        const career = personCareer(room, row.submission);
+        const courses = allSelected(room, row.submission);
+        const terms = schoolYears.map((_, index) => courses.filter((course) => course.semester === index).map((course) => course.name).join(' · '));
+        summary.push([room.title, row.nickname, career.career, career.university, career.department, row.version, row.present ? '희망' : '', ...terms, row.submission.reflection]);
+        for (const course of courses) {
+          detail.push([room.title, row.nickname, semesterName(course.semester), course.name, course.category, course.required ? '필수' : '선택', course.credits]);
+        }
+      }
+      const objectUrl = URL.createObjectURL(myRoadWorkbook.create(summary, detail, submission));
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = filename.replace(/[<>:"/\\|?*\u0000-\u001F]/g, '-');
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    }
+
+    async function exportResults() {
+      const room = teacher.room;
+      const roster = await loadRoster(room.id);
+      downloadWorkbook(room, roster, `My-Road-${room.title}-수업-결과.xlsx`);
+    }
+
+    function exportStudentResult() {
+      const row = student.participant;
+      if (!row?.submission) return;
+      const { id, nickname, version, submitted_at, submission } = row;
+      downloadWorkbook(student.activity, [row], `My-Road-${nickname}-과목-선택.xlsx`, {
+        format: 'my-road-submission-v1', key: student.activity.join_key, id, nickname, version, submitted_at, submission,
+      });
+    }
+
+    function importResultsForm() {
+      showDialog('학생 Excel 가져오기', `<form class="stack" data-form="import-results">
+        <label class="field">학생 결과 Excel 원본<input class="input" type="file" name="files" accept=".xlsx" multiple required></label>
+        ${notice()}<div class="dialog-footer">${submitButton('가져오기')}</div></form>`);
+    }
+
+    function importedParticipant(payload, room) {
+      if (payload?.format !== 'my-road-submission-v1') throw new Error('학생 결과 파일을 확인해 주세요.');
+      if (payload.key !== room.join_key) throw new Error('다른 수업의 제출 파일이에요.');
+      const { id, nickname, version, submitted_at, submission } = payload;
+      if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/i.test(id)
+        || typeof nickname !== 'string' || !nickname.trim() || nickname.length > 24
+        || !Number.isSafeInteger(version) || version < 1 || typeof submitted_at !== 'string' || !Number.isFinite(Date.parse(submitted_at))
+        || !Array.isArray(submission?.picks) || submission.picks.length !== schoolYears.length) {
+        throw new Error('학생 결과 파일의 제출 정보가 올바르지 않아요.');
+      }
+      const draft = newDraft();
+      for (const [field, max] of Object.entries({ career: 80, university: 100, department: 100, reason: 400, reflection: 200 })) {
+        const value = submission[field];
+        draft[field] = typeof value === 'string' ? value.slice(0, max) : '';
+      }
+      for (const field of ['exploring', 'careerExploring', 'departmentExploring']) draft[field] = submission[field] === true;
+      draft.present = room.allow_presentation && submission.present === true;
+      if (!room.allow_reflection) draft.reflection = '';
+      for (const [index, term] of room.curriculum.semesters.entries()) {
+        const picked = submission.picks[index];
+        draft.picks[index] = Object.fromEntries(term.groups.map((group) => {
+          const ids = Array.isArray(picked?.[group.id]) ? new Set(picked[group.id]) : new Set();
+          return [group.id, group.courses.filter((course) => ids.has(course.id)).map((course) => course.id)];
+        }));
+        if (semesterIssue(term, draft.picks[index])) throw new Error('선택 조건을 충족하지 않은 제출 파일이에요.');
+        draft.requiredReviewed.push(index);
+        draft.completed.push(index);
+      }
+      draft.verified = true;
+      return { id, activity_id: room.id, nickname: nickname.trim(), version, submitted_at, submission: draft, present: draft.present };
+    }
+
+    async function importResults(_, data) {
+      const room = teacher.room;
+      const files = data.getAll('files').filter((file) => file.size > 0);
+      const attempts = await Promise.allSettled(files.map(async (file) => importedParticipant(await myRoadWorkbook.readSubmission(file), room)));
+      if (teacher.room?.id !== room.id) return;
+      const imported = attempts.filter((result) => result.status === 'fulfilled').map((result) => result.value);
+      const failures = attempts.filter((result) => result.status === 'rejected');
+      if (!imported.length) throw failures[0]?.reason || new Error('학생 결과 Excel 파일을 선택해 주세요.');
+      const saved = updateLocalData((local) => {
+        const target = local.activities.find((activity) => activity.id === room.id && !activity.studentCopy);
+        if (!target) throw new Error('수업을 찾을 수 없어요.');
+        let changed = 0;
+        for (const row of imported) {
+          const index = local.participants.findIndex((item) => item.activity_id === room.id && item.id === row.id);
+          if (index < 0) {
+            local.participants.push({ ...row, draft: {}, draft_version: 0, joined_at: row.submitted_at });
+          } else {
+            const existing = local.participants[index];
+            if (existing.version >= row.version) continue;
+            local.participants[index] = { ...existing, ...row };
+          }
+          changed++;
+        }
+        return changed;
+      });
+      await refreshRoom();
+      dialog.close();
+      const skipped = imported.length - saved;
+      const messages = [`${saved}건 저장`, skipped ? `이미 저장된 제출 ${skipped}건` : '', failures.length ? `가져오지 못한 파일 ${failures.length}개` : ''];
+      showToast(messages.filter(Boolean).join(' · '));
+    }
+    // Student journey
+    function careerReady() {
+      const { career, department, exploring } = student.draft;
+      return student.activity.mode === 'mission' || exploring || Boolean(career.trim() || department.trim());
+    }
+
+    function semesterAccess() {
+      const missing = schoolYears.findIndex((_, index) => !student.draft.completed.includes(index));
+      return missing < 0 ? schoolYears.length - 1 : missing;
+    }
+
+    function stageAccess() {
+      if (!student.participant) return 0;
+      if (!careerReady()) return 1;
+      if (student.draft.completed.length < schoolYears.length) return 2;
+      return student.draft.verified ? 4 : 3;
+    }
+
+    function journeyProgress() {
+      return student.stage === 2 ? 23 + student.draft.completed.length * 8 : [4, 22, 0, 84, 100][student.stage];
+    }
+
+    function journeyMarkup() {
+      const availability = stageAccess();
+      const progress = journeyProgress();
+      return `<div class="journey"><nav class="steps" aria-label="활동 단계">${studentSteps.map(([label, glyph], index) => {
+        const done = index < student.stage;
+        return `<button type="button" data-action="stage" data-value="${index}" class="step ${done ? 'is-done' : ''}" ${current(student.stage === index, 'step')} ${disabled(index > availability || (index === 0 && student.participant))}>${icon(done ? 'check' : glyph)}<span>${label}</span></button>`;
+      }).join('')}</nav><div class="track" role="progressbar" aria-label="활동 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span style="width:${progress}%"></span></div></div>`;
+    }
+
+    function renderStudent() {
+      closePicker();
+      if (!student.activity || student.activity.status !== 'active') {
+        if (dialog.open) dialog.close();
+        const submitted = student.participant?.submission;
+        statusView(student.activity ? '수업이 종료됐어요' : '참여할 수 없는 수업이에요',
+          submitted ? '마지막 제출 결과를 이 브라우저에 저장했어요.' : '선생님이 안내한 QR이나 링크를 확인해 주세요.',
+          false, submitted ? button('Excel 내려받기', 'export-student-result', { className: 'primary' }) : '');
+        return;
+      }
+      const [content, controls] = [joinStage, careerStage, courseStage, resultStage, submitStage][student.stage]();
+      const title = esc(student.activity.title.trim() === '나만의 고등학교 설계하기' ? appSubtitle : student.activity.title);
+      const scrolls = student.stage === 2 || student.stage === 3;
+      app.innerHTML = `<div class="student${scrolls ? ' scroll-view' : ''}"><header class="student-header"><div class="student-brand">${brand()}<span class="small clip" title="${title}">${title}</span></div>${journeyMarkup()}</header>
+        <main class="student-body" id="student-main">${content}</main><div class="student-actions">${controls}</div>${siteCredit()}</div>`;
+      centerCurrentOption();
+      if (student.stage === 3 && student.draft.verified) {
+        updateResultHighlights(feedbackFor(student.activity, student.draft), personCareer(student.activity, student.draft));
+      }
+    }
+
+    function centerCurrentOption() {
+      const option = app.querySelector('.elective-nav-item[aria-current]');
+      if (option) option.parentElement.scrollLeft = option.offsetLeft - (option.parentElement.clientWidth - option.offsetWidth) / 2;
+    }
+
+    const stageButton = (title, action, className = 'primary', glyph = 'right', attrs = '') => button(title, action, { className, glyph, attrs });
+    const studentBack = (action = 'student-back') => stageButton('이전', action, '', 'left');
+
+    function joinStage() {
+      return [`<form class="stage stage-join" id="join-form" data-form="join" novalidate>${roadArt()}<div class="stage-title"><h1>나만의 길을 열어요!</h1><p class="small">수업에 사용할 닉네임을 정해요.</p></div>
+        <label class="field">닉네임<input class="input" name="nickname" required minlength="2" maxlength="20" placeholder="실명 대신 닉네임" autocomplete="off" enterkeyhint="go"></label>
+        <p class="small">응답은 수업에 사용돼요. 수업이 끝나면 선생님이 결과 저장 여부를 정해요.</p>${notice()}</form>`,
+        '<button class="button primary" type="submit" form="join-form">참여하기</button>'];
+    }
+
+    function careerAnswer(name, label, example, value, exploring) {
+      const previous = exploring && !isExploring(value) ? value : '';
+      return `<div class="career-answer">
+        <label class="field">${label}<input class="input" name="${name}" maxlength="80" value="${esc(exploring ? exploringAnswer : value)}"
+          data-previous-answer="${esc(previous)}" placeholder="${example}" enterkeyhint="${name === 'career' ? 'next' : 'done'}" ${disabled(exploring)}></label>
+        ${checkbox(`${name}Exploring`, `${label} 탐색 중`, exploring)}
+      </div>`;
+    }
+
+    function careerStage() {
+      const { draft, activity } = student;
+      if (activity.mode === 'mission') {
+        const mission = activity.mission;
+        return [`<section class="stage"><div class="stage-title"><span class="small">선생님이 주신 미션</span><h1>${esc(mission.career)}</h1></div>
+          <div class="mission stack">${mission.department ? `<strong>${esc(mission.department)}</strong>` : ''}<p class="mission-preview">${esc(mission.reason || '이 진로에 어울리는 과목을 골라 봐요.')}</p>
+          ${mission.reason ? button('미션 자세히 보기', 'show-mission', { glyph: 'info' }) : ''}</div></section>`, stageButton('과목 선택 시작', 'save-career')];
+      }
+      const department = departmentsByName.get(normalize(draft.department)) || '';
+      return [`<section class="stage"><div class="stage-title"><h1>희망 진로와 학과</h1></div>
+        <form id="career-form" class="student-form" data-form="career" autocomplete="off" novalidate>
+          ${careerAnswer('career', '희망 진로', '예: 간호사', draft.career, draft.careerExploring)}
+          <div class="career-answer">${picker('희망 학과', 'department', studentDepartmentChoices, department, { locked: draft.departmentExploring, lockedLabel: exploringAnswer, searchable: true, glyph: 'search' })}
+          ${checkbox('departmentExploring', '희망 학과 탐색 중', draft.departmentExploring)}</div>
+          <label class="field"><span>진로 설명 <small>선택</small></span><textarea class="input" name="reason" rows="2" maxlength="200" placeholder="관심을 갖게 된 이유나 하고 싶은 일을 적어 봐요.">${esc(draft.reason)}</textarea></label>
+          ${notice()}
+        </form></section>`, '<button class="button primary" type="submit" form="career-form">과목 선택 시작</button>'];
+    }
+
+    function currentSemester() {
+      return student.activity.curriculum.semesters[student.semester];
+    }
+
+    function electiveAccess() {
+      const semester = currentSemester();
+      const picks = student.draft.picks[student.semester];
+      const missing = semester.groups.findIndex((group) => groupIssue(group, picks));
+      return missing < 0 ? semester.groups.length - 1 : missing;
+    }
+
+    function optionProgress(group, picks) {
+      const count = picks[group.id]?.length || 0;
+      const remaining = group.min - count;
+      const possible = group.max - count;
+      const status = remaining > 0 ? `${remaining}개 남음` : possible > 0 ? `${possible}개 더 가능` : '선택 완료';
+      const goal = group.min || group.max;
+      const progress = goal ? Math.min(100, count / goal * 100) : 100;
+      return { status, progress, complete: remaining <= 0 && (group.min > 0 || possible === 0) };
+    }
+
+    function electiveNavigator(semester, picks) {
+      const available = electiveAccess();
+      return `<nav class="elective-navigator" aria-label="선택과목 옵션 이동">${semester.groups.map((group, index) => {
+        const { status, progress, complete } = optionProgress(group, picks);
+        return button(`<span class="nav-name"><span class="clip">${esc(group.name)}</span>${icon('check')}</span><span class="nav-status">${status}</span>
+          <span class="nav-track" aria-hidden="true"><span style="width:${progress}%"></span></span>`,
+        'elective-group', { data: index, className: 'elective-nav-item', attrs: `${current(index === student.group, 'step')}
+          aria-label="${esc(`${group.name}, ${status}`)}" ${complete ? 'data-complete' : ''} ${disabled(index > available)}` });
+      }).join('')}</nav>`;
+    }
+
+    const optionRules = (group, count) => `${group.min === group.max ? group.min : `${group.min}~${group.max}`}개 선택 · 현재 ${count}개`;
+    const optionPosition = (semester, group) => `${semester.groups.length > 1 ? `옵션 ${student.group + 1} / ${semester.groups.length} · ` : ''}전체 ${group.courses.length}과목`;
+    const afterOptionLabel = (semester) => student.group < semester.groups.length - 1 ? '다음 옵션' : student.semester === schoolYears.length - 1 ? '전체 결과 보기' : '다음 학기';
+
+    function courseRows(courses, selected, group) {
+      const isRequired = !group;
+      const atLimit = group && selected.length >= group.max;
+      return courses.map((course) => {
+        const picked = selected.includes(course.id);
+        const info = button('', 'course-detail', { data: course.id, className: 'square', glyph: 'info', attrs: `aria-label="${esc(course.name)} 과목 설명"` });
+        return `<div class="course-row ${picked ? 'is-picked' : ''} ${isRequired ? 'is-required' : ''}"><button class="button" type="button" data-action="pick" data-value="${esc(course.id)}" ${disabled(isRequired || (atLimit && !picked))} ${isRequired ? '' : `aria-pressed="${picked}"`}>
+          <span class="course-choice-icon">${icon(isRequired ? 'lock' : 'check')}</span><strong>${esc(course.name)}</strong><span class="small">${course.credits != null ? `${course.credits}학점` : ''}</span></button>${info}</div>`;
+      }).join('');
+    }
+
+    function courseStage() {
+      const index = student.semester;
+      const semester = currentSemester();
+      const group = semester.groups[student.group];
+      const isRequired = !group;
+      const courses = group ? group.courses : semester.required;
+      const reviewed = student.draft.requiredReviewed.includes(index);
+      const picks = student.draft.picks[index];
+      const selected = group ? picks[group.id] || [] : [];
+      const total = creditTotal(pickedFor(semester, picks));
+      const title = esc(group?.name || '필수과목');
+      const rules = group ? optionRules(group, selected.length) : `자동 선택 · ${courses.length}과목`;
+      const rows = courseRows(courses, selected, group);
+      const next = isRequired ? '필수과목 확인 완료' : afterOptionLabel(semester);
+      return [`<section class="stage"><div class="inline spread"><h1>${semesterName(index)}</h1><span class="chip lavender semester-credits" ${total == null ? 'hidden' : ''}>${total == null ? '' : `${total}학점`}</span></div>
+        ${semesterTabs(index, 'student-semester', semesterAccess(), student.draft.completed)}
+        <nav class="segment${isRequired ? ' required-navigator' : ''}" aria-label="이 학기의 진행 단계">
+          ${button('1. 필수과목 확인', 'required-step', { attrs: current(isRequired, 'step') })}
+          ${button(semester.groups.length ? '2. 선택과목 선택' : '2. 선택과목 없음', 'elective-step', { attrs: `${current(!isRequired, 'step')} ${disabled(!reviewed || !semester.groups.length)}` })}
+        </nav>
+        ${group ? electiveNavigator(semester, picks) : ''}
+        <div class="course-heading"><h2 class="clip" id="course-list-title" title="${title}">${title}</h2><span class="chip">${rules}</span></div>
+        ${group ? `<p class="small option-position">${optionPosition(semester, group)}</p>` : ''}
+        <div class="course-list" role="region" aria-labelledby="course-list-title">${rows || '<p class="small">이 학기에는 필수과목이 없어요.</p>'}</div></section>`,
+        `${notice()}${studentBack('previous-course-step')}${stageButton(`<span>${next}</span>`, isRequired ? 'advance-required' : 'advance-electives')}`];
+    }
+
+    function updateOptionStatus(semester, picks) {
+      const group = semester.groups[student.group];
+      const navigator = app.querySelector('.elective-navigator');
+      const active = navigator.children[student.group];
+      const previous = navigator.querySelector('[aria-current]');
+      if (active !== previous) {
+        previous?.removeAttribute('aria-current');
+        active.setAttribute('aria-current', 'step');
+      }
+      const available = electiveAccess();
+      [...navigator.children].forEach((item, index) => { item.disabled = index > available; });
+      const { status, progress, complete } = optionProgress(group, picks);
+      active.setAttribute('aria-label', `${group.name}, ${status}`);
+      active.toggleAttribute('data-complete', complete);
+      active.querySelector('.nav-status').textContent = status;
+      active.querySelector('.nav-track > span').style.width = `${progress}%`;
+      const count = picks[group.id]?.length || 0;
+      app.querySelector('.course-heading .chip').textContent = optionRules(group, count);
+      app.querySelectorAll('.course-list [data-action="pick"][aria-pressed="false"]').forEach((item) => {
+        item.disabled = count >= group.max;
+      });
+      setError(app.querySelector('.student-actions'), '');
+    }
+
+    function showElectiveOption() {
+      const semester = currentSemester();
+      const group = semester.groups[student.group];
+      const picks = student.draft.picks[student.semester];
+      const title = app.querySelector('#course-list-title');
+      title.textContent = title.title = group.name;
+      app.querySelector('.option-position').textContent = optionPosition(semester, group);
+      app.querySelector('.course-list').innerHTML = courseRows(group.courses, picks[group.id] || [], group);
+      app.querySelector('[data-action="advance-electives"] span').textContent = afterOptionLabel(semester);
+      updateOptionStatus(semester, picks);
+      centerCurrentOption();
+    }
+
+    function updateCourseProgress() {
+      const access = semesterAccess();
+      app.querySelectorAll('[data-action="student-semester"]').forEach((item, index) => {
+        item.disabled = index > access;
+        item.classList.toggle('is-done', student.draft.completed.includes(index));
+      });
+      const availability = stageAccess();
+      app.querySelector('[data-action="stage"][data-value="3"]').disabled = availability < 3;
+      app.querySelector('[data-action="stage"][data-value="4"]').disabled = availability < 4;
+      const progress = journeyProgress();
+      const track = app.querySelector('.journey .track');
+      track.setAttribute('aria-valuenow', progress);
+      track.firstElementChild.style.width = `${progress}%`;
+    }
+
+    function resultGroups(courses) {
+      const byCategory = student.resultView === 'category';
+      const groups = new Map();
+      for (const course of courses) {
+        const category = course.category || '기타';
+        const semester = semesterName(course.semester);
+        const group = byCategory ? category : semester;
+        if (!groups.has(group)) groups.set(group, []);
+        groups.get(group).push(`<li data-subject="${esc(subjectKey(course.name))}">
+          <div class="result-course-title"><strong><span class="result-course-name">${esc(course.name)}</span></strong><span class="sr-only result-related-label">관련과목</span><span class="result-reflected-badge">반영</span></div>
+          <span class="small">${esc(byCategory ? semester : category)}${course.required ? ' · 필수' : ''}</span></li>`);
+      }
+      return `<div class="result-groups">${[...groups].map(([name, items]) => `<details class="result-group">
+        <summary class="disclosure"><strong>${esc(name)}</strong><span class="chip">${items.length}과목</span>${icon('chevron')}</summary>
+        <ul class="result-course-list" role="list">${items.join('')}</ul></details>`).join('')}</div>`;
+    }
+
+    function noFeedbackMessage(career) {
+      if (career.departmentExploring || isExploring(career.department)) return '희망 학과를 탐색 중이라 반영과목 비교를 건너뛰었어요.';
+      return career.department ? '저장된 학과의 반영과목 자료가 없어요.' : '희망 학과를 고르면 반영과목을 비교할 수 있어요.';
+    }
+
+    function resultStage() {
+      const { draft, activity } = student;
+      const selected = allSelected(activity, draft);
+      const career = personCareer(activity, draft);
+      const credits = creditTotal(selected);
+      const summary = [career.career || '진로 탐색 중', `${selected.length}과목`, credits == null ? '' : `${credits}학점`].filter(Boolean).join(' · ');
+      const sort = `<nav class="segment" aria-label="과목 보기 방식">${button('교과군별', 'result-sort', { data: 'category', attrs: current(student.resultView === 'category') })}${button('학기별', 'result-sort', { data: 'semester', attrs: current(student.resultView === 'semester') })}</nav>`;
+      return [`<section class="stage"><div class="inline spread"><div class="stage-title"><h1>내가 고른 과목</h1><p class="small">${esc(summary)}</p></div>
+        ${button('검증 결과', 'verify', { className: 'verification-reopen', glyph: 'check', attrs: draft.verified ? '' : 'hidden' })}</div>
+        ${sort}<div class="result-highlight-key small" hidden><span class="highlight-related" data-match="related">관련과목</span><span class="highlight-reflected" data-match="reflected">반영과목</span></div>
+        ${resultGroups(selected)}</section>`, `${studentBack()}${stageButton('검증하기', 'verify', 'primary', 'star', draft.verified ? 'hidden' : '')}
+        ${stageButton('제출 준비', 'prepare-submit', 'primary', 'right', draft.verified ? '' : 'hidden')}`];
+    }
+
+    function updateResultHighlights(feedback, career) {
+      const matchFor = subjectMatcher(feedback, career);
+      const types = new Set();
+      for (const row of app.querySelectorAll('.result-course-list li')) {
+        const match = matchFor(row.dataset.subject);
+        row.dataset.match = match;
+        if (match) types.add(match);
+      }
+      const legend = app.querySelector('.result-highlight-key');
+      legend.hidden = types.size === 0;
+      legend.querySelectorAll('[data-match]').forEach((label) => { label.hidden = !types.has(label.dataset.match); });
+      return types;
+    }
+
+    function verificationGroups(feedback) {
+      const groups = [
+        { title: '잘 골랐어요!', description: '선택한 반영과목', names: feedback.matches, style: 'selected' },
+        { title: '빠뜨렸어요!', description: '미선택한 반영과목', names: feedback.suggestions, style: 'missing' },
+        { title: '추가로 알아보면 좋아요!', description: '미개설 반영과목', names: feedback.unavailable, style: 'unavailable' },
+      ];
+      return `<div class="verification-groups">${groups.filter(({ names }) => names.length).map(({ title, description, names, style }) => {
+        const subjects = names.map((name) => style === 'selected' ? `<span class="highlight-reflected">${esc(name)}</span>` : esc(name)).join(' · ');
+        return `<section class="verification-group ${style}"><div class="verification-group-heading">
+          <div class="verification-group-label"><h3>${title}</h3><span class="small">${description}</span></div><span class="chip">${names.length}과목</span></div>
+          <p class="small">${subjects}</p></section>`;
+      }).join('')}</div>`;
+    }
+
+    function confirmStudentSelection() {
+      const { activity, draft } = student;
+      const career = personCareer(activity, draft);
+      const feedback = feedbackFor(activity, draft);
+      const highlights = updateResultHighlights(feedback, career);
+      const offered = feedback ? feedback.matches.length + feedback.suggestions.length : 0;
+      const heading = feedback ? `${esc(feedback.source)} 반영과목` : `전체 ${allSelected(activity, draft).length}과목`;
+      const summary = feedback
+        ? offered ? `개설된 ${offered}과목 중 ${feedback.matches.length}과목 선택` : '이 편제표에 개설된 반영과목이 없어요.'
+        : highlights.has('related') ? '선택한 관련과목을 목록에 노란색으로 표시했어요.' : noFeedbackMessage(career);
+      if (!draft.verified) {
+        draft.verified = true;
+        saveSoon();
+        app.querySelector('.verification-reopen').hidden = false;
+        app.querySelector('.student-actions [data-action="verify"]').hidden = true;
+        app.querySelector('[data-action="stage"][data-value="4"]').disabled = stageAccess() < 4;
+        const submit = app.querySelector('[data-action="prepare-submit"]');
+        submit.hidden = false;
+        submit.focus({ preventScroll: true });
+      }
+      showDialog('내 선택을 확인했어요', `<div class="student-result-dialog"><div class="result-confirmation">
+        <span class="result-step-icon">${icon('check')}</span><div><strong>${heading}</strong><p class="small">${summary}</p></div>
+        ${feedback ? `<ul class="verification-subjects" role="list" aria-label="${heading} 전체 목록">${feedback.subjects.map((name) => `<li>${esc(name)}</li>`).join('')}</ul>` : ''}</div>
+        ${feedback ? verificationGroups(feedback) : ''}
+        ${button('확인', 'close-dialog', { className: 'primary', glyph: 'check' })}</div>`);
+    }
+
+    function submissionCurrent() {
+      const submitted = student.participant.submission;
+      return submitted && serialized(restoreDraft(submitted)) === serialized(student.draft);
+    }
+
+    function submitStage() {
+      if (submissionCurrent()) {
+        const rank = student.participant.presentation_rank;
+        const message = student.activity.studentCopy ? 'Excel 파일을 받아 선생님에게 전달해 주세요.' : '제출 결과를 이 브라우저에 저장했어요.';
+        return [`<section class="stage stage-join">${roadArt()}<div class="stage-title"><h1>과목 선택 결과를 제출했어요!</h1><p class="small">${message}</p></div>
+          ${rank ? `<span class="chip">발표 순서 ${rank}번째</span>` : ''}</section>`,
+          stageButton('다시 설계하기', 'redesign', '', 'pencil') + button('Excel 내려받기', 'export-student-result', { className: 'primary' })];
+      }
+      return [`<section class="stage stage-join"><span class="result-step-icon">${icon('send')}</span><h1>과목 선택 결과 제출</h1></section>`,
+        `${studentBack()}${stageButton('제출 준비', 'prepare-submit', 'primary', 'send')}`];
+    }
+
+    function prepareSubmission() {
+      if (stageAccess() < 4) return;
+      if (submissionCurrent()) {
+        goStage(4);
+        return;
+      }
+      const { activity, draft, participant } = student;
+      if (student.stage < 3) goStage(3);
+      const presentation = activity.allow_presentation ? button(
+        `<span>발표를 희망해요.</span><span class="presentation-switch" aria-hidden="true"><span class="presentation-thumb">${icon('check')}</span></span>`, 'presentation-toggle',
+        { className: 'presentation-toggle', glyph: 'hand-raise', attrs: `aria-pressed="${Boolean(draft.present)}"` }
+      ) : '';
+      showDialog('과목 선택 결과 제출', `<form class="student-result-dialog" id="submit-form" data-form="response" novalidate>
+        ${presentation || (activity.allow_reflection ? '' : '<p class="small">선택한 과목과 진로를 이 브라우저에 저장해요.</p>')}
+        ${activity.allow_reflection ? `<label class="field"><span>한 줄 소감 <small>선택</small></span><textarea class="input" name="reflection" maxlength="200" rows="2" placeholder="어떤 선택이 가장 기억에 남나요?">${esc(draft.reflection)}</textarea></label>` : ''}
+        ${notice()}${submitButton(`${icon('send')}${participant.submission ? '다시 제출하기' : '제출하기'}`)}</form>`);
+    }
+
+    function draftKey() {
+      return `my-road-draft-${student.activity.id}-${student.participant.id}`;
+    }
+
+    function backupDraft() {
+      if (student.participant) sessionStorage.setItem(draftKey(), JSON.stringify({ revision: student.participant.draft_version, draft: student.draft }));
+    }
+
+    let saveQueue = Promise.resolve();
+    let autosave;
+    function saveDraft(submit = false) {
+      if (!student.participant) return Promise.resolve();
+      clearTimeout(autosave);
+      const snapshot = clone(student.draft);
+      const ready = saveQueue.then(async () => {
+        const row = await writeStudentDraft(snapshot, submit, student.participant.draft_version);
+        const rank = student.participant.presentation_rank;
+        student.participant = { ...row, presentation_rank: rank };
+        if (serialized(student.draft) === serialized(snapshot)) sessionStorage.removeItem(draftKey());
+        else backupDraft();
+      });
+      saveQueue = ready.catch(() => {});
+      return ready;
+    }
+
+    function saveSoon() {
+      backupDraft();
+      clearTimeout(autosave);
+      autosave = setTimeout(() => saveDraft().catch((error) => showToast(displayError(error))), 420);
+    }
+
+    function draftChanged(content = true) {
+      if (content) student.draft.verified = false;
+      saveSoon();
+    }
+
+    function locationFor(stage) {
+      const page = new URL(location.href);
+      const coursePart = student.group === null ? 'required' : student.group + 1;
+      page.hash = stepKeys[stage] + (stage === 2 ? `-${student.semester + 1}-${coursePart}` : '');
+      return page;
+    }
+
+    function readLocation() {
+      const [key, semester, part] = location.hash.slice(1).split('-');
+      let stage = stepKeys.indexOf(key);
+      if (stage === 0 && student.participant) stage = 1;
+      student.stage = stage < 0 ? (student.participant ? student.participant.submission ? 4 : 1 : 0) : Math.min(stage, stageAccess());
+      student.group = null;
+      if (student.stage === 2) {
+        student.semester = Math.max(0, Math.min(semesterAccess(), Number(semester || 1) - 1 || 0));
+        student.group = availableCourseGroup(Number(part) - 1);
+      }
+    }
+
+    function goStage(stage, push = true) {
+      const previous = student.stage;
+      const next = Math.min(stage, stageAccess());
+      student.stage = next === 0 && student.participant ? 1 : next;
+      const address = locationFor(student.stage);
+      const addressChanged = location.href !== address.href;
+      if (previous === student.stage && !addressChanged) return;
+      if (addressChanged) (push ? history.pushState : history.replaceState).call(history, null, '', address);
+      const switchingOption = previous === 2 && student.stage === 2 && student.group !== null && app.querySelector('.elective-navigator');
+      if (switchingOption) showElectiveOption();
+      else renderStudent();
+      window.scrollTo(0, 0);
+      const heading = app.querySelector(switchingOption ? '#course-list-title' : '.student-body h1');
+      heading?.setAttribute('tabindex', '-1');
+      heading?.focus({ preventScroll: true });
+    }
+
+    function goSemester(index) {
+      student.semester = Math.max(0, Math.min(semesterAccess(), index));
+      goCourseGroup(null);
+    }
+
+    function availableCourseGroup(index) {
+      if (!Number.isInteger(index) || !student.draft.requiredReviewed.includes(student.semester)) return null;
+      const last = electiveAccess();
+      return last < 0 ? null : Math.max(0, Math.min(last, index));
+    }
+
+    function goCourseGroup(index) {
+      student.group = availableCourseGroup(index);
+      goStage(2);
+    }
+
+    function previousCourseStep() {
+      if (student.group !== null) goCourseGroup(student.group === 0 ? null : student.group - 1);
+      else if (student.semester > 0) goSemester(student.semester - 1);
+      else goStage(1);
+    }
+
+    function chooseCourse(id, control) {
+      const semester = currentSemester();
+      const group = semester.groups[student.group];
+      if (!group || !group.courses.some((course) => course.id === id)) return;
+      const picks = student.draft.picks[student.semester];
+      const chosen = picks[group.id] || [];
+      const selected = !chosen.includes(id);
+      if (selected && chosen.length >= group.max) {
+        showToast(`${group.max}개까지만 선택할 수 있어요. 먼저 다른 과목을 해제해 주세요.`);
+        return;
+      }
+      picks[group.id] = selected ? [...chosen, id] : chosen.filter((item) => item !== id);
+      const { completed, verified } = student.draft;
+      if (completed.includes(student.semester) && semesterIssue(semester, picks)) {
+        student.draft.completed = completed.filter((index) => index !== student.semester);
+      }
+      draftChanged();
+      control.setAttribute('aria-pressed', selected);
+      control.closest('.course-row').classList.toggle('is-picked', selected);
+      updateOptionStatus(semester, picks);
+      const total = creditTotal(pickedFor(semester, picks));
+      const credits = app.querySelector('.semester-credits');
+      credits.hidden = total == null;
+      credits.textContent = total == null ? '' : `${total}학점`;
+      if (student.draft.completed !== completed || verified) updateCourseProgress();
+    }
+
+    function advanceRequired() {
+      const semester = currentSemester();
+      if (!student.draft.requiredReviewed.includes(student.semester)) student.draft.requiredReviewed.push(student.semester);
+      if (semester.groups.length) {
+        saveSoon();
+        goCourseGroup(0);
+      } else finishSemester();
+    }
+
+    function advanceElectives() {
+      const semester = currentSemester();
+      if (student.group === semester.groups.length - 1) {
+        finishSemester();
+        return;
+      }
+      const issue = groupIssue(semester.groups[student.group], student.draft.picks[student.semester]);
+      if (issue) setError(app.querySelector('.student-actions'), issue.message);
+      else goCourseGroup(student.group + 1);
+    }
+
+    function finishSemester() {
+      const index = student.semester;
+      const semester = currentSemester();
+      const issue = semesterIssue(semester, student.draft.picks[index]);
+      if (issue) {
+        if (issue.group) {
+          const group = semester.groups.findIndex((item) => item.id === issue.group);
+          if (group !== student.group) goCourseGroup(group);
+        }
+        setError(app.querySelector('.student-actions'), issue.message);
+        return;
+      }
+      if (!student.draft.completed.includes(index)) student.draft.completed.push(index);
+      saveSoon();
+      if (index === schoolYears.length - 1) goStage(3);
+      else goSemester(index + 1);
+    }
+
+    function updateCareer(data) {
+      const draft = student.draft;
+      const careerExploring = data.has('careerExploring');
+      const departmentExploring = data.has('departmentExploring');
+      const career = careerExploring ? exploringAnswer : String(data.get('career') || '').trim();
+      const department = departmentExploring ? exploringAnswer : (departmentsByName.get(normalize(data.get('department') || '')) || '');
+      const next = {
+        career: isExploring(career) ? exploringAnswer : career,
+        department,
+        reason: String(data.get('reason') || '').trim(),
+        exploring: careerExploring && departmentExploring,
+        careerExploring,
+        departmentExploring,
+      };
+      if (Object.keys(next).some((key) => draft[key] !== next[key])) {
+        Object.assign(draft, next);
+        draftChanged();
+      }
+    }
+
+    function restoreDraft(value) {
+      const draft = Object.assign(newDraft(), value);
+      if (!Array.isArray(value?.requiredReviewed)) draft.requiredReviewed = [...draft.completed];
+      if (typeof value?.careerExploring !== 'boolean') draft.careerExploring = draft.exploring || isExploring(draft.career);
+      if (typeof value?.departmentExploring !== 'boolean') draft.departmentExploring = isExploring(draft.department);
+      return draft;
+    }
+
+    function loadBackup() {
+      const server = restoreDraft(student.participant.draft);
+      const saved = sessionStorage.getItem(draftKey());
+      if (!saved) return server;
+      const backup = JSON.parse(saved);
+      if (backup.revision === student.participant.draft_version) return restoreDraft(backup.draft);
+      sessionStorage.removeItem(draftKey());
+      return server;
+    }
+
+    async function openStudent() {
+      document.body.dataset.role = 'student';
+      if (!/^[a-f0-9]{32}$/.test(invitation.key || '') || (invitation.legacyCode !== null && !/^\d{6}$/.test(invitation.legacyCode))) {
+        statusView('참여 주소를 다시 확인해 주세요', '선생님이 안내한 QR이나 링크로 들어와 주세요.');
+        return;
+      }
+      statusView('수업을 여는 중', '잠시만 기다려 주세요.');
+      try {
+        student.activity = openSharedActivity();
+        if (student.activity) {
+          student.participant = readStudentParticipant();
+          if (student.participant) student.draft = loadBackup();
+          readLocation();
+        }
+        renderStudent();
+      } catch (error) {
+        statusView('수업에 연결할 수 없어요', displayError(error), true);
+      }
+    }
+
+    async function refreshStudent() {
+      if (!student.activity || student.activity.status !== 'active' || document.visibilityState === 'hidden') return;
+      const room = await readStudentActivity();
+      if (!room || room.status !== 'active') {
+        const previous = student.activity;
+        student.activity = room || { ...previous, status: 'closed' };
+        renderStudent();
+        return;
+      }
+      student.activity = room;
+      let rankChanged = false;
+      if (student.participant && student.stage === 4 && student.participant.submission) {
+        const rank = (room.presentation_order || []).indexOf(student.participant.id) + 1;
+        rankChanged = (student.participant.presentation_rank || 0) !== rank;
+        student.participant.presentation_rank = rank;
+      }
+      if (rankChanged && !document.activeElement?.matches('input,textarea')) renderStudent();
+    }
+    // Form and navigation events
+    async function withTeacherAccess(entryButton, view) {
+      if (entryButton.closest('.landing').querySelector('[aria-busy="true"]')) return;
+      entryButton.disabled = true;
+      entryButton.setAttribute('aria-busy', 'true');
+      try {
+        await loadTeacher();
+        await view();
+        const title = app.querySelector('h1');
+        title.tabIndex = -1;
+        title.focus({ preventScroll: true });
+      } finally {
+        entryButton.disabled = false;
+        entryButton.removeAttribute('aria-busy');
+      }
+    }
+
+    function enterTeacher(tab, entryButton) {
+      return withTeacherAccess(entryButton, () => {
+        teacher.tab = tab;
+        teacher.page = 0;
+        renderTeacher();
+      });
+    }
+
+    function leaveTeacher() {
+      teacher.room = null;
+      teacher.editor = null;
+      renderLanding();
+      app.querySelector('[data-action="start-class"]').focus({ preventScroll: true });
+    }
+
+    async function switchTeacher(tab) {
+      teacher.tab = tab;
+      teacher.room = null;
+      teacher.page = 0;
+      await loadTeacher();
+      renderTeacher();
+    }
+
+    function saveGroup(form, data) {
+      const semester = teacher.editor.semesters[teacher.semester];
+      const id = form.dataset.group;
+      const index = semester.groups.findIndex((item) => item.id === id);
+      const courses = readGroupCourses(form, id === 'required' ? semester.required : (semester.groups[index]?.courses || []));
+      if (new Set(courses.map((course) => subjectKey(course.name))).size !== courses.length) throw new Error('같은 과목을 한 번씩만 넣어 주세요.');
+      if (id === 'required') {
+        semester.required = courses;
+      } else {
+        const name = String(data.get('name')).trim();
+        const min = Number(data.get('min'));
+        const max = Number(data.get('max'));
+        if (!name || !courses.length || min > max || max > courses.length) throw new Error('과목군 이름과 선택 개수를 확인해 주세요.');
+        const updated = { id: id || uid(), name, min, max, courses };
+        if (index < 0) semester.groups.push(updated);
+        else semester.groups[index] = updated;
+      }
+      dialog.close();
+      renderTeacher();
+    }
+
+    function appendSubjectRow(form) {
+      closePicker();
+      const list = form.querySelector('.course-editor-list');
+      list.insertAdjacentHTML('beforeend', editableCourseRow());
+      setError(form, '');
+      list.lastElementChild.querySelector('[name="subject"]').focus();
+    }
+
+    function removeSubjectRow(control) {
+      closePicker();
+      const { form } = control;
+      const row = control.closest('.course-editor-row');
+      const next = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      setError(form, '');
+      (next?.querySelector('[data-action="remove-subject"]') || form.querySelector('[data-action="append-subject"]')).focus();
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('복사했어요.');
+      } catch {
+        showDialog('참여 링크', `<input class="input" aria-label="참여 링크" value="${esc(text)}" readonly><p class="small">선택한 주소를 복사하세요.</p>`);
+        dialog.querySelector('input').select();
+      }
+    }
+
+    function closeRoomForm() {
+      showDialog('수업 종료', `<div class="stack"><p>응답 제출이 종료돼요. 제출 결과를 저장할지 선택해 주세요.</p><div class="inline">
+        ${button('저장하고 종료', 'finish-room', { className: 'primary', data: 'save' })}${button('저장 없이 종료', 'finish-room', { className: 'danger', data: 'discard' })}</div></div>`);
+    }
+
+    async function saveCareer(_, data) {
+      if (data) updateCareer(data);
+      if (!careerReady()) throw new Error('희망 진로를 적거나 학과를 골라 주세요. 아직 정하지 않았다면 ‘탐색 중’을 체크해 주세요.');
+      const pending = saveDraft();
+      goSemester(semesterAccess());
+      await pending;
+    }
+
+    const actions = {
+      'close-dialog': () => dialog.close(),
+      'start-class': (_, node) => withTeacherAccess(node, createActivity),
+      'open-settings': (_, node) => enterTeacher('settings', node),
+      'leave-teacher': leaveTeacher,
+      'teacher-tab': (data) => switchTeacher(data),
+      'teacher-page': (data) => { pullEditor(); teacher.page = Number(data); renderTeacher(); },
+      'edit-template': (data) => editTemplate(data),
+      'open-default-semester': (data) => editTemplate('default', Number(data)),
+      'teacher-semester': (data) => { pullEditor(); teacher.semester = Number(data); teacher.page = 0; renderTeacher(); },
+      'submit-editor': () => document.querySelector('#editor').requestSubmit(),
+      'edit-group': (data) => groupForm(data),
+      'append-subject': (_, node) => appendSubjectRow(node.form),
+      'remove-subject': (_, node) => removeSubjectRow(node),
+      'step-number': (amount, node) => {
+        const field = node.closest('.stepper').querySelector('input');
+        if (amount === '1') field.stepUp();
+        else field.stepDown();
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      },
+      'remove-group': (data) => {
+        const semester = teacher.editor.semesters[teacher.semester];
+        semester.groups = semester.groups.filter((row) => row.id !== data);
+        dialog.close();
+        renderTeacher();
+      },
+      'copy-semester': () => showDialog('학기 편제 복사', `<form class="stack" data-form="copy-semester" novalidate><p class="small">선택한 학기의 필수과목, 선택 과목군, 학점 기준을 현재 학기로 복사해요.</p>
+        ${picker('복사할 학기', 'source', schoolYears.map((_, index) => index).filter((index) => index !== teacher.semester).map((index) => choice(index, semesterName(index))))}
+        <div class="dialog-footer">${submitButton('현재 학기에 덮어쓰기')}</div></form>`),
+      'open-room': (data) => openRoom(teacher.rooms.find((row) => row.id === data)),
+      'enlarge-qr': () => showDialog(teacher.room.title, `<div class="qr-panel">${qrImage(teacher.room)}</div>`, 'projected'),
+      'copy-link': () => copyText(activityUrl(teacher.room)),
+      'view-response': (id) => {
+        const row = teacher.students.find((person) => person.id === id);
+        if (row?.submission) showDialog(`${row.nickname} · ${row.version}차 제출`, responseMarkup(teacher.room, row));
+      },
+      'draw-form': () => drawForm(),
+      present: showPresentation,
+      'presentation-fullscreen': togglePresentationFullscreen,
+      'end-form': closeRoomForm,
+      'finish-room': (data) => finishRoom(data === 'save'),
+      'delete-archive': deleteArchiveForm,
+      'export-results': exportResults,
+      'import-results': importResultsForm,
+      'export-student-result': exportStudentResult,
+      retry: openStudent,
+      stage: (data) => {
+        const next = Number(data);
+        if (next === 4) prepareSubmission();
+        else if (next === 2 && student.stage < 2) goSemester(semesterAccess());
+        else goStage(next);
+      },
+      'show-mission': () => showDialog('미션 안내', `<div class="mission"><p>${esc(student.activity.mission.reason)}</p></div>`),
+      'save-career': () => saveCareer(),
+      'student-semester': (value) => goSemester(Number(value)),
+      'required-step': () => goCourseGroup(null),
+      'elective-step': () => goCourseGroup(0),
+      'elective-group': (value) => goCourseGroup(Number(value)),
+      'previous-course-step': previousCourseStep,
+      'advance-required': advanceRequired,
+      'advance-electives': advanceElectives,
+      'student-back': () => goStage(student.stage - 1),
+      pick: chooseCourse,
+      'course-detail': (data) => {
+        const semester = currentSemester();
+        const courses = semester.groups[student.group]?.courses || semester.required;
+        const course = courses.find((item) => item.id === data);
+        if (course) courseDetails(course);
+      },
+      'result-sort': (data) => {
+        if (student.resultView === data) return;
+        student.resultView = data;
+        renderStudent();
+        app.querySelector('[data-action="result-sort"][aria-current]').focus({ preventScroll: true });
+      },
+      verify: confirmStudentSelection,
+      'prepare-submit': prepareSubmission,
+      'presentation-toggle': (_, control) => {
+        const active = control.getAttribute('aria-pressed') !== 'true';
+        control.setAttribute('aria-pressed', active);
+        student.draft.present = active;
+        draftChanged(false);
+      },
+      redesign: () => goStage(1),
+    };
+
+    const forms = {
+      'save-template': persistTemplate,
+      'save-group': saveGroup,
+      'copy-semester': (_, data) => {
+        pullEditor();
+        teacher.editor.semesters[teacher.semester] = clone(teacher.editor.semesters[Number(data.get('source'))]);
+        dialog.close();
+        renderTeacher();
+      },
+      'class-settings': saveClassSettings,
+      'delete-archive': (form) => {
+        const archive = teacher.rooms.find((room) => room.id === form.dataset.room && room.status === 'saved');
+        if (!archive) throw new Error('삭제할 수업을 찾을 수 없어요.');
+        return finishRoom(false, archive);
+      },
+      draw: (_, data) => drawPresenters(Number(data.get('count'))),
+      join: async (_, data) => {
+        const nickname = String(data.get('nickname')).trim();
+        if (nickname.length < 2 || nickname.length > 20) throw new Error('닉네임은 2~20자로 입력해 주세요.');
+        student.participant = await connectStudent(nickname);
+        student.draft = loadBackup();
+        goStage(1);
+      },
+      career: saveCareer,
+      'import-results': importResults,
+      response: async (_, data) => {
+        if (stageAccess() < 4 || student.activity.curriculum.semesters.some((semester, index) => semesterIssue(semester, student.draft.picks[index]))) throw new Error('제출하기 전에 과목 선택 조건을 확인해 주세요.');
+        student.draft.present = student.activity.allow_presentation && Boolean(student.draft.present);
+        student.draft.reflection = student.activity.allow_reflection ? String(data.get('reflection') || '').trim() : '';
+        backupDraft();
+        await saveDraft(true);
+        dialog.close();
+        if (student.stage === 4) renderStudent();
+        else goStage(4);
+      },
+    };
+
+    document.addEventListener('keydown', pickerKeydown);
+    document.addEventListener('pointerdown', ({ target }) => {
+      if (openMenu && !openMenu.anchor.contains(target) && !openMenu.popup.contains(target)) closePicker();
+    });
+    document.addEventListener('focusin', ({ target }) => {
+      if (openMenu && !openMenu.anchor.contains(target) && !openMenu.popup.contains(target)) closePicker();
+    });
+    dialog.addEventListener('close', () => {
+      if (openMenu?.popup.parentElement === dialog) closePicker();
+      if (document.fullscreenElement && dialog.contains(document.fullscreenElement)) document.exitFullscreen().catch(() => {});
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const control = dialog.querySelector('[data-action="presentation-fullscreen"]');
+      if (!control) return;
+      const active = document.fullscreenElement === control.closest('.presentation-screen');
+      control.setAttribute('aria-pressed', String(active));
+      control.lastChild.textContent = active ? '전체화면 해제' : '전체화면';
+    });
+    dialog.addEventListener('cancel', (event) => {
+      if (openMenu?.popup.parentElement !== dialog) return;
+      event.preventDefault();
+      closePicker(true);
+    });
+    window.addEventListener('resize', positionPicker);
+    window.visualViewport?.addEventListener('resize', positionPicker);
+    window.visualViewport?.addEventListener('scroll', positionPicker);
+    window.addEventListener('scroll', ({ target }) => {
+      if (openMenu && target instanceof Node && !openMenu.popup.contains(target)) positionPicker();
+    }, true);
+
+    document.addEventListener('click', async (event) => {
+      const trigger = event.target.closest('[data-picker-trigger]');
+      if (trigger && !trigger.disabled) {
+        if (openMenu?.anchor === trigger) closePicker();
+        else showPicker(trigger);
+        return;
+      }
+      const option = event.target.closest('[data-picker-option]');
+      if (openMenu && option && !option.disabled) {
+        selectPickerOption(option);
+        return;
+      }
+      const node = event.target.closest('[data-action]');
+      if (!node || node.disabled) return;
+      const action = actions[node.dataset.action];
+      if (!action) return;
+      try {
+        await action(node.dataset.value || '', node);
+      } catch (error) {
+        showToast(displayError(error));
+      }
+    });
+
+    document.addEventListener('submit', async (event) => {
+      const form = event.target;
+      const handler = forms[form.dataset.form];
+      if (!handler) return;
+      event.preventDefault();
+      if (form.dataset.busy || !validateForm(form)) return;
+      const data = new FormData(form);
+      const trigger = event.submitter || form.querySelector('[type="submit"]');
+      form.dataset.busy = 'true';
+      if (trigger) trigger.disabled = true;
+      setError(form, '');
+      try {
+        await handler(form, data);
+      } catch (error) {
+        setError(form.isConnected ? form : app, displayError(error));
+      } finally {
+        delete form.dataset.busy;
+        if (trigger) trigger.disabled = false;
+      }
+    });
+
+    document.addEventListener('change', ({ target }) => {
+      if (target.form?.dataset.form === 'career' && (target.type === 'checkbox' || target.name === 'department')) {
+        if (target.name === 'departmentExploring') {
+          const picker = target.closest('.career-answer').querySelector('.picker');
+          const field = picker.querySelector('input');
+          field.disabled = picker.querySelector('[data-picker-trigger]').disabled = target.checked;
+          picker.querySelector('.picker-value').textContent = target.checked ? exploringAnswer : field.value || studentDepartmentChoices[0].label;
+        } else if (target.name === 'careerExploring') {
+          const answer = target.closest('.career-answer').querySelector('.input');
+          if (target.checked) answer.dataset.previousAnswer = isExploring(answer.value) ? '' : answer.value;
+          answer.value = target.checked ? exploringAnswer : answer.dataset.previousAnswer;
+          answer.disabled = target.checked;
+        }
+        updateCareer(new FormData(target.form));
+        setError(target.form, '');
+      }
+      if (target.matches('[data-mission-toggle]')) target.form.querySelector('[data-mission]').hidden = target.value !== 'mission';
+      if (target.matches('[data-university]')) {
+        const department = target.form.elements.department.closest('.picker');
+        updatePicker(department, departmentChoices(target.value), !target.value);
+      }
+    });
+
+    document.addEventListener('input', ({ target }) => {
+      if (target.hasAttribute('aria-invalid')) {
+        target.removeAttribute('aria-invalid');
+        setError(target.form, '');
+      }
+      if (target.matches('[data-subject-search]')) {
+        if (!target.value.trim()) closePicker();
+        else if (openMenu?.anchor === target) drawPicker();
+        else showPicker(target);
+      }
+      if (openMenu && target.matches('.picker-search')) drawPicker();
+      if (target.form?.dataset.form === 'career' && (target.type === 'text' || target.name === 'reason')) {
+        updateCareer(new FormData(target.form));
+        setError(target.form, '');
+      }
+      if (target.form?.dataset.form === 'response' && target.name === 'reflection') {
+        student.draft.reflection = target.value;
+        draftChanged(false);
+      }
+    });
+
+    let refreshInProgress = false;
+    async function refreshActiveView() {
+      if (refreshInProgress) return;
+      refreshInProgress = true;
+      try {
+        if (studentLink) await refreshStudent();
+        else if (teacher.room?.status === 'active') await refreshRoom();
+      } catch {
+        // Existing selections remain visible. The next tick retries the connection.
+      } finally {
+        refreshInProgress = false;
+      }
+    }
+
+    async function start() {
+      if (studentLink) {
+        await openStudent();
+        window.addEventListener('popstate', () => {
+          if (student.activity?.status === 'active') { readLocation(); renderStudent(); }
+        });
+        const fitKeyboard = () => {
+          document.documentElement.style.setProperty('--visual-height', `${window.visualViewport.height}px`);
+          const target = document.activeElement;
+          if (target?.matches('input:not([type="hidden"]),textarea') && target.getBoundingClientRect().bottom > window.visualViewport.height - 48) target.scrollIntoView({ block: 'nearest' });
+        };
+        if (window.visualViewport) window.visualViewport.addEventListener('resize', fitKeyboard);
+      } else {
+        renderLanding();
+      }
+      window.addEventListener('online', refreshActiveView);
+      window.addEventListener('storage', (event) => {
+        if (event.key === localDataKey) refreshActiveView();
+      });
+      setInterval(refreshActiveView, 3500);
+    }
+
+    start().catch((error) => statusView('화면을 여는 중 문제가 생겼어요', displayError(error)));
+  </script>
+</body>
+</html>
