@@ -79,7 +79,7 @@ const myRoadWorkbook = (() => {
 
   function create(summary, courses, submission) {
     const sheets = [
-      { name: '제출 결과', data: worksheet(summary, [25, 18, 21, 17, 21, 12, 12, 35, 35, 35, 35, 35, 35, 42]) },
+      { name: '제출 결과', data: worksheet(summary, [25, 18, 21, 17, 21, 12, 12, 35, 35, 35, 35, 35, 35, 42, 42, 36]) },
       { name: '과목별 목록', data: worksheet(courses, [25, 18, 18, 30, 22, 11, 10]) },
     ];
     if (submission) sheets.push({ name: '제출 정보', data: worksheet([[JSON.stringify(submission)]], []), hidden: true });

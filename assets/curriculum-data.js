@@ -291,7 +291,8 @@ const SUBJECTS = [
   {"id":"s-289","name":"베트남어 독해와 작문Ⅰ","category":"제2외국어","description":"베트남어 독해와 작문Ⅰ은 다양한 베트남어 텍스트를 읽고 핵심 정보를 파악하며 목적에 맞는 글을 작성하는 기초 독해·작문 과목입니다."},
   {"id":"s-290","name":"베트남어 독해와 작문Ⅱ","category":"제2외국어","description":"베트남어 독해와 작문Ⅱ는 독해와 작문Ⅰ을 바탕으로 복합적인 베트남어 자료를 비판적으로 읽고 논리적이고 정교하게 글을 쓰는 능력을 심화하는 과목입니다."},
   {"id":"w-2","name":"탐구프로젝트(R&E) l","category":"기타","description":""},
-  {"id":"w-3","name":"탐구프로젝트(R&E) ll","category":"기타","description":""}
+  {"id":"w-3","name":"탐구프로젝트(R&E) ll","category":"기타","description":""},
+  {"id":"y-1","name":"발명과 디자인","category":"기술·가정/정보","description":""}
 ];
 const DEFAULT_TEMPLATE = {
   "id": "default",
@@ -1205,6 +1206,221 @@ const DEFAULT_TEMPLATE = {
               "description": "",
               "credits": null
             }
+          ]
+        }
+      ],
+      "minCredits": null,
+      "maxCredits": null
+    }
+  ]
+};
+
+// 선택과목 안내 플랫폼에 공개된 양양고등학교 2027학년도 편제표
+const YANGYANG_2027_TEMPLATE = {
+  "id": "yangyang-2027",
+  "title": "양양고등학교 2027학년도 편제표",
+  "school": "양양고등학교",
+  "admissionYear": 2027,
+  "sourceDate": "2026-12-14 07:08:01.214491+00",
+  "semesters": [
+    {
+      "required": [
+        {"id":"s-1","name":"공통국어1","category":"국어","description":"","credits":null},
+        {"id":"s-12","name":"공통수학1","category":"수학","description":"","credits":null},
+        {"id":"s-27","name":"공통영어1","category":"영어","description":"","credits":null},
+        {"id":"s-44","name":"통합사회1","category":"사회(역사/도덕 포함)","description":"","credits":null},
+        {"id":"s-42","name":"한국사1","category":"사회(역사/도덕 포함)","description":"","credits":null},
+        {"id":"s-65","name":"통합과학1","category":"과학","description":"","credits":null},
+        {"id":"s-67","name":"과학탐구실험1","category":"과학","description":"","credits":null},
+        {"id":"s-87","name":"스포츠 문화","category":"체육","description":"","credits":null},
+        {"id":"s-91","name":"음악","category":"예술","description":"","credits":null},
+        {"id":"s-92","name":"미술","category":"예술","description":"","credits":null},
+        {"id":"s-146","name":"진로와 직업","category":"교양","description":"","credits":null}
+      ],
+      "groups": [],
+      "minCredits": null,
+      "maxCredits": null
+    },
+    {
+      "required": [
+        {"id":"s-2","name":"공통국어2","category":"국어","description":"","credits":null},
+        {"id":"s-13","name":"공통수학2","category":"수학","description":"","credits":null},
+        {"id":"s-28","name":"공통영어2","category":"영어","description":"","credits":null},
+        {"id":"s-45","name":"통합사회2","category":"사회(역사/도덕 포함)","description":"","credits":null},
+        {"id":"s-43","name":"한국사2","category":"사회(역사/도덕 포함)","description":"","credits":null},
+        {"id":"s-66","name":"통합과학2","category":"과학","description":"","credits":null},
+        {"id":"s-68","name":"과학탐구실험2","category":"과학","description":"","credits":null},
+        {"id":"s-88","name":"스포츠 과학","category":"체육","description":"","credits":null},
+        {"id":"s-91","name":"음악","category":"예술","description":"","credits":null},
+        {"id":"s-92","name":"미술","category":"예술","description":"","credits":null},
+        {"id":"s-105","name":"생애 설계와 자립","category":"기술·가정","description":"","credits":null}
+      ],
+      "groups": [],
+      "minCredits": null,
+      "maxCredits": null
+    },
+    {
+      "required": [
+        {"id":"s-5","name":"문학","category":"국어","description":"","credits":null},
+        {"id":"s-16","name":"대수","category":"수학","description":"","credits":null},
+        {"id":"s-31","name":"영어Ⅰ","category":"영어","description":"","credits":null},
+        {"id":"s-84","name":"체육1","category":"체육","description":"","credits":null}
+      ],
+      "groups": [
+        {
+          "id": "semester-1-option-1",
+          "name": "옵션 1",
+          "min": 3,
+          "max": 3,
+          "courses": [
+            {"id":"s-9","name":"독서 토론과 글쓰기","category":"국어","description":"","credits":null},
+            {"id":"s-40","name":"미디어 영어","category":"영어","description":"","credits":null},
+            {"id":"s-46","name":"세계시민과 지리","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-47","name":"세계사","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-48","name":"사회와 문화","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-49","name":"현대사회와 윤리","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-69","name":"물리학","category":"과학","description":"","credits":null},
+            {"id":"s-70","name":"화학","category":"과학","description":"","credits":null},
+            {"id":"s-71","name":"생명과학","category":"과학","description":"","credits":null},
+            {"id":"s-72","name":"지구과학","category":"과학","description":"","credits":null}
+          ]
+        },
+        {
+          "id": "semester-1-option-2",
+          "name": "옵션 2",
+          "min": 1,
+          "max": 1,
+          "courses": [
+            {"id":"s-101","name":"로봇과 공학세계","category":"기술·가정","description":"","credits":null},
+            {"id":"s-107","name":"정보","category":"정보","description":"","credits":null},
+            {"id":"s-123","name":"중국어","category":"제2외국어","description":"","credits":null},
+            {"id":"s-127","name":"일본어","category":"제2외국어","description":"","credits":null}
+          ]
+        }
+      ],
+      "minCredits": null,
+      "maxCredits": null
+    },
+    {
+      "required": [
+        {"id":"s-3","name":"화법과 언어","category":"국어","description":"","credits":null},
+        {"id":"s-17","name":"미적분Ⅰ","category":"수학","description":"","credits":null},
+        {"id":"s-32","name":"영어Ⅱ","category":"영어","description":"","credits":null},
+        {"id":"s-85","name":"체육2","category":"체육","description":"","credits":null}
+      ],
+      "groups": [
+        {
+          "id": "semester-2-option-1",
+          "name": "옵션 1",
+          "min": 3,
+          "max": 3,
+          "courses": [
+            {"id":"s-7","name":"문학과 영상","category":"국어","description":"","credits":null},
+            {"id":"s-19","name":"기하","category":"수학","description":"","credits":null},
+            {"id":"s-41","name":"세계 문화와 영어","category":"영어","description":"","credits":null},
+            {"id":"s-51","name":"도시의 미래 탐구","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-52","name":"동아시아 역사 기행","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-54","name":"법과 사회","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-56","name":"윤리와 사상","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-73","name":"역학과 에너지","category":"과학","description":"","credits":null},
+            {"id":"s-75","name":"물질과 에너지","category":"과학","description":"","credits":null},
+            {"id":"s-77","name":"세포와 물질대사","category":"과학","description":"","credits":null},
+            {"id":"s-79","name":"지구시스템과학","category":"과학","description":"","credits":null}
+          ]
+        },
+        {
+          "id": "semester-2-option-2",
+          "name": "옵션 2",
+          "min": 1,
+          "max": 1,
+          "courses": [
+            {"id":"s-103","name":"창의 공학 설계","category":"기술·가정","description":"","credits":null},
+            {"id":"s-108","name":"인공지능 기초","category":"정보","description":"","credits":null},
+            {"id":"s-128","name":"일본어 회화","category":"제2외국어","description":"","credits":null},
+            {"id":"s-126","name":"중국 문화","category":"제2외국어","description":"","credits":null}
+          ]
+        }
+      ],
+      "minCredits": null,
+      "maxCredits": null
+    },
+    {
+      "required": [
+        {"id":"s-4","name":"독서와 작문","category":"국어","description":"","credits":null},
+        {"id":"s-18","name":"확률과 통계","category":"수학","description":"","credits":null},
+        {"id":"s-33","name":"영어 독해와 작문","category":"영어","description":"","credits":null},
+        {"id":"s-89","name":"스포츠 생활1","category":"체육","description":"","credits":null},
+        {"id":"s-94","name":"음악 연주와 창작","category":"예술","description":"","credits":null},
+        {"id":"s-96","name":"미술 창작","category":"예술","description":"","credits":null}
+      ],
+      "groups": [
+        {
+          "id": "semester-1-option-1",
+          "name": "옵션 1",
+          "min": 5,
+          "max": 5,
+          "courses": [
+            {"id":"s-6","name":"주제 탐구 독서","category":"국어","description":"","credits":null},
+            {"id":"s-20","name":"미적분Ⅱ","category":"수학","description":"","credits":null},
+            {"id":"s-36","name":"심화 영어","category":"영어","description":"","credits":null},
+            {"id":"s-50","name":"한국지리 탐구","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-57","name":"인문학과 윤리","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-60","name":"역사로 탐구하는 현대 세계","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-61","name":"사회문제 탐구","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-74","name":"전자기와 양자","category":"과학","description":"","credits":null},
+            {"id":"s-76","name":"화학 반응의 세계","category":"과학","description":"","credits":null},
+            {"id":"s-78","name":"생물의 유전","category":"과학","description":"","credits":null},
+            {"id":"s-80","name":"행성우주과학","category":"과학","description":"","credits":null},
+            {"id":"s-175","name":"기초 체육 전공 실기","category":"체육","description":"","credits":null},
+            {"id":"s-104","name":"지식 재산 일반","category":"기술·가정","description":"","credits":null},
+            {"id":"s-109","name":"데이터 과학","category":"정보","description":"","credits":null},
+            {"id":"s-124","name":"중국어 회화","category":"제2외국어","description":"","credits":null},
+            {"id":"s-130","name":"일본 문화","category":"제2외국어","description":"","credits":null},
+            {"id":"s-147","name":"생태와 환경","category":"교양","description":"","credits":null},
+            {"id":"s-148","name":"인간과 철학","category":"교양","description":"","credits":null},
+            {"id":"s-150","name":"인간과 심리","category":"교양","description":"","credits":null},
+            {"id":"s-151","name":"교육의 이해","category":"교양","description":"","credits":null},
+            {"id":"s-153","name":"보건","category":"교양","description":"","credits":null}
+          ]
+        }
+      ],
+      "minCredits": null,
+      "maxCredits": null
+    },
+    {
+      "required": [
+        {"id":"s-90","name":"스포츠 생활2","category":"체육","description":"","credits":null},
+        {"id":"s-94","name":"음악 연주와 창작","category":"예술","description":"","credits":null},
+        {"id":"s-96","name":"미술 창작","category":"예술","description":"","credits":null}
+      ],
+      "groups": [
+        {
+          "id": "semester-2-option-1",
+          "name": "옵션 1",
+          "min": 8,
+          "max": 8,
+          "courses": [
+            {"id":"s-10","name":"매체 의사소통","category":"국어","description":"","credits":null},
+            {"id":"s-11","name":"언어생활 탐구","category":"국어","description":"","credits":null},
+            {"id":"s-25","name":"실용 통계","category":"수학","description":"","credits":null},
+            {"id":"s-34","name":"영미 문학 읽기","category":"영어","description":"","credits":null},
+            {"id":"s-38","name":"직무 영어","category":"영어","description":"","credits":null},
+            {"id":"s-59","name":"여행지리","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-60","name":"역사로 탐구하는 현대 세계","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-62","name":"금융과 경제생활","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-63","name":"윤리문제 탐구","category":"사회(역사/도덕 포함)","description":"","credits":null},
+            {"id":"s-81","name":"과학의 역사와 문화","category":"과학","description":"","credits":null},
+            {"id":"s-82","name":"기후변화와 환경생태","category":"과학","description":"","credits":null},
+            {"id":"s-83","name":"융합과학 탐구","category":"과학","description":"","credits":null},
+            {"id":"y-1","name":"발명과 디자인","category":"기술·가정/정보","description":"","credits":null},
+            {"id":"s-110","name":"소프트웨어와 생활","category":"정보","description":"","credits":null},
+            {"id":"s-125","name":"심화 중국어","category":"제2외국어","description":"","credits":null},
+            {"id":"s-129","name":"심화 일본어","category":"제2외국어","description":"","credits":null},
+            {"id":"s-147","name":"생태와 환경","category":"교양","description":"","credits":null},
+            {"id":"s-148","name":"인간과 철학","category":"교양","description":"","credits":null},
+            {"id":"s-150","name":"인간과 심리","category":"교양","description":"","credits":null},
+            {"id":"s-151","name":"교육의 이해","category":"교양","description":"","credits":null},
+            {"id":"s-153","name":"보건","category":"교양","description":"","credits":null}
           ]
         }
       ],

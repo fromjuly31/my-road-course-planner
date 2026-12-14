@@ -68,16 +68,73 @@ async function run() {
     await teacher.locator('.qr-panel a').waitFor();
     assert.equal(await teacher.locator('dialog[open]').count(), 0);
     assert.ok(await teacher.evaluate(() => teacher.room.curriculum.title === DEFAULT_TEMPLATE.title && teacher.room.allow_presentation && !teacher.room.allow_reflection));
-    const quickRoomId = await teacher.evaluate(() => teacher.room.id);
     await capture(teacher, 'teacher-quick-start');
     await action(teacher, 'end-form').click();
-    await action(teacher, 'finish-room', 'save').click();
-    await action(teacher, 'leave-teacher').click();
+    await action(teacher, 'finish-room').click();
     await openSettings.click();
     const classSettings = teacher.locator('[data-form=class-settings]');
     const saveSettings = classSettings.getByRole('button', { name: '기본값 저장' });
     assert.equal(await classSettings.locator('[name=title]').inputValue(), '나만의 선택과목 설계하기');
     assert.equal(await classSettings.locator('[name=templateId]').inputValue(), 'default');
+    const yangyangTitle = '양양고등학교 2027학년도 편제표';
+    await choose(teacher, 'templateId', yangyangTitle);
+    await saveSettings.click();
+    await teacher.reload();
+    await startClass.click();
+    const yangyangLink = await teacher.locator('.qr-panel a').getAttribute('href');
+    const yangyang = await teacher.evaluate(() => teacher.room.curriculum);
+    assert.equal(yangyang.title, yangyangTitle);
+    assert.deepEqual(yangyang.semesters.map((semester) => semester.required.length), [11, 11, 4, 4, 6, 3]);
+    assert.deepEqual(yangyang.semesters.map((semester) => semester.groups.map((group) => group.min)), [[], [], [3, 1], [3, 1], [5], [8]]);
+    const separateStudent = await browser.newContext();
+    try {
+      await separateStudent.route('https://**/*', (route) => route.abort());
+      const invitedStudent = await separateStudent.newPage();
+      await invitedStudent.goto(yangyangLink);
+      await invitedStudent.locator('[name=nickname]').waitFor();
+      assert.deepEqual(await invitedStudent.evaluate(() => student.activity.curriculum), yangyang);
+      await invitedStudent.locator('[name=nickname]').fill('양양 학생');
+      await invitedStudent.locator('button[form=join-form]').click();
+      await invitedStudent.locator('#career-form').waitFor();
+      await invitedStudent.evaluate(() => {
+        const terms = student.activity.curriculum.semesters;
+        student.draft.career = '환경 연구원';
+        student.draft.reason = '지역의 자연환경을 연구하고 싶어요.';
+        student.draft.completed = terms.map((_, index) => index);
+        student.draft.requiredReviewed = [...student.draft.completed];
+        student.draft.picks = terms.map((term) => Object.fromEntries(term.groups.map((group) => [
+          group.id, group.courses.slice(0, group.min).map((course) => course.id),
+        ])));
+        student.draft.verified = true;
+        goStage(3);
+      });
+      await action(invitedStudent, 'prepare-submit').click();
+      await invitedStudent.locator('button[form=submit-form], #submit-form button[type=submit]').click();
+      const [remoteWorkbook] = await Promise.all([
+        invitedStudent.waitForEvent('download'), action(invitedStudent, 'export-student-result').click(),
+      ]);
+      const [yangyangImage] = await Promise.all([
+        invitedStudent.waitForEvent('download'), action(invitedStudent, 'export-student-image').click(),
+      ]);
+      await yangyangImage.saveAs(path.join(screenshots, 'yangyang-result-sheet.png'));
+      assert.equal(await action(teacher, 'view-response').count(), 0);
+      await action(teacher, 'import-results').click();
+      const importedWorkbook = path.join(screenshots, 'yangyang-student.xlsx');
+      await remoteWorkbook.saveAs(importedWorkbook);
+      await teacher.locator('dialog input[type=file]').setInputFiles(importedWorkbook);
+      await teacher.getByRole('button', { name: '가져오기', exact: true }).click();
+      await action(teacher, 'view-response').waitFor();
+      assert.equal(await teacher.evaluate(() => teacher.students[0].submission.reason), '지역의 자연환경을 연구하고 싶어요.');
+      await invitedStudent.reload();
+      assert.equal(await invitedStudent.locator('[name=nickname]').inputValue(), '');
+    } finally {
+      await separateStudent.close();
+    }
+    await action(teacher, 'end-form').click();
+    await action(teacher, 'finish-room').click();
+    await openSettings.click();
+    await choose(teacher, 'templateId', '원주여자고등학교 2026학년도 편제표');
+    await saveSettings.click();
     await capture(teacher, 'teacher-settings');
     await action(teacher, 'teacher-tab', 'templates').click();
     assert.match(await teacher.locator('.template h2').first().textContent(), /원주여자고등학교/);
@@ -135,7 +192,7 @@ async function run() {
     await teacher.locator('dialog button[type=submit]').click();
     await teacher.locator('#editor [name=title]').fill('원주여고 수업 사본');
     await action(teacher, 'submit-editor').click();
-    await teacher.waitForFunction(() => document.querySelectorAll('.cards article').length === 2);
+    await teacher.getByRole('heading', { name: '원주여고 수업 사본', exact: true }).waitFor();
     assert.equal(await teacher.evaluate(() => window.localStorage.getItem('my-road-demo-v1') !== null && JSON.parse(window.localStorage.getItem('my-road-demo-v1')).templates[0].semesters[2].groups.length), 4);
     assert.deepEqual(await teacher.evaluate(() => JSON.parse(window.localStorage.getItem('my-road-demo-v1')).templates[0].semesters[0].required), editedRequired);
     await action(teacher, 'teacher-tab', 'settings').click();
@@ -173,7 +230,7 @@ async function run() {
     assert.equal(presetRoom.allow_presentation, false);
     assert.equal(presetRoom.allow_reflection, true);
     await action(teacher, 'end-form').click();
-    await action(teacher, 'finish-room', 'discard').click();
+    await action(teacher, 'finish-room').click();
     assert.ok(await startClass.isVisible());
     await openSettings.press('Enter');
     assert.equal(await classSettings.locator('[name=title]').inputValue(), '기본값 확인 수업');
@@ -384,13 +441,6 @@ async function run() {
           assert.equal(await rowColor(), disabledColor);
           await assertFit(student, 'electives');
           await capture(student, 'student-electives');
-          const picked = await student.evaluate(() => student.draft.picks[3]);
-          await student.reload();
-          await action(student, 'advance-electives').waitFor();
-          assert.equal(await student.locator('.course-heading h2').textContent(), group.name);
-          assert.deepEqual(await student.evaluate(() => student.draft.picks[3]), picked);
-          assert.ok(await selected.isEnabled());
-          assert.ok(await unselected.isDisabled());
         }
         if (index === 2 && groupIndex === 0) {
           const listElement = await list.elementHandle();
@@ -549,6 +599,21 @@ async function run() {
     assert.deepEqual(await student.evaluate(() => student.participant.submission.requiredReviewed), [0, 1, 2, 3, 4, 5]);
     await assertFit(student, 'submit');
     await capture(student, 'student-submitted');
+    const [image] = await Promise.all([student.waitForEvent('download'), action(student, 'export-student-image').click()]);
+    assert.match(image.suggestedFilename(), /미래 탐험가.*\.png$/);
+    const imagePath = path.join(screenshots, 'student-result-sheet.png');
+    await image.saveAs(imagePath);
+    const png = fs.readFileSync(imagePath);
+    assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a');
+    assert.ok(png.readUInt32BE(16) >= 1440);
+    assert.ok(png.readUInt32BE(20) > 2400 && png.readUInt32BE(20) <= 4096);
+    const [workbook] = await Promise.all([teacher.waitForEvent('download'), action(teacher, 'export-results').click()]);
+    assert.match(workbook.suggestedFilename(), /수업-결과\.xlsx$/);
+    const workbookFile = fs.readFileSync(await workbook.path());
+    for (const value of ['미래 탐험가', reason, '화학을 골랐어요.', '1학년 1학기', '3학년 2학기']) {
+      assert.ok(workbookFile.includes(Buffer.from(value)), value);
+    }
+    assert.ok(await teacher.locator('.room .qr-panel').isVisible());
     await action(teacher, 'view-response').waitFor();
     assert.deepEqual(await teacher.locator('.roster-group').evaluateAll((groups) => groups.map((group) => group.ariaLabel)), ['발표 희망', '제출 완료']);
     assert.equal(await teacher.getByRole('region', { name: '발표 희망', exact: true }).locator('[data-action=view-response]').count(), 1);
@@ -630,38 +695,27 @@ async function run() {
     assert.equal(await presentButton.getAttribute('aria-pressed'), 'true');
     await submitDialog.getByRole('button', { name: '다시 제출하기' }).click();
     await action(student, 'redesign').waitFor();
-    assert.equal(await student.evaluate(() => JSON.parse(window.localStorage.getItem('my-road-demo-v1')).participants[0].version), 2);
+    assert.equal(await student.evaluate(() => student.participant.version), 2);
 
     const submittedRoomId = await teacher.evaluate(() => teacher.room.id);
+    await student.reload();
+    await student.locator('[name=nickname]').waitFor();
+    await teacher.waitForFunction(() => teacher.students.length === 0);
     await action(teacher, 'end-form').click();
-    await action(teacher, 'finish-room', 'save').click();
+    await action(teacher, 'finish-room').click();
     await student.locator('.status-view').waitFor();
-    await action(teacher, 'leave-teacher').click();
+    assert.ok(await startClass.isVisible());
+    assert.ok(await teacher.evaluate((id) => !readLocalData(activeDataKey).activities.some((room) => room.id === id), submittedRoomId));
+    await startClass.click();
+    const reloadRoomId = await teacher.evaluate(() => teacher.room.id);
+    await teacher.reload();
+    assert.ok(await startClass.isVisible());
+    assert.ok(await teacher.evaluate((id) => !readLocalData(activeDataKey).activities.some((room) => room.id === id), reloadRoomId));
     await openSettings.click();
     await action(teacher, 'teacher-tab', 'archives').click();
-    await action(teacher, 'open-room', submittedRoomId).click();
-    assert.equal(await action(teacher, 'view-response').count(), 1);
-    assert.equal(await teacher.getByRole('navigation', { name: '설정 메뉴' }).getByRole('button', { name: '저장한 결과' }).getAttribute('aria-current'), 'true');
-    await teacher.getByRole('button', { name: '결과 목록', exact: true }).click();
-    const deleteResult = action(teacher, 'delete-archive', submittedRoomId);
-    assert.ok(await deleteResult.isVisible());
-    await capture(teacher, 'teacher-archives');
-    await deleteResult.click();
-    const deletion = teacher.getByRole('dialog', { name: '저장한 결과 삭제' });
-    await deletion.getByRole('button', { name: '취소' }).click();
-    assert.ok(await deleteResult.isVisible());
-    await deleteResult.click();
-    await capture(teacher, 'teacher-archive-delete');
-    await deletion.getByRole('button', { name: '삭제하기' }).click();
-    assert.equal(await action(teacher, 'open-room', submittedRoomId).count(), 0);
-    assert.ok(await action(teacher, 'open-room', quickRoomId).isVisible());
-    assert.ok(await teacher.evaluate((id) => !readLocalData().participants.some((row) => row.activity_id === id), submittedRoomId));
-    await action(teacher, 'open-room', quickRoomId).click();
-    await teacher.getByRole('button', { name: '저장 자료 삭제' }).click();
-    await deletion.getByRole('button', { name: '삭제하기' }).click();
     assert.ok(await teacher.getByRole('heading', { name: '저장한 결과가 없어요' }).isVisible());
     assert.deepEqual(errors, []);
-    console.log('Self-paced semester steps, required course review, QR routing, phone layouts, workbook feedback, resubmission and archives passed.');
+    console.log('Curriculum selection, QR routing, semester review, presentation, PNG and Excel downloads, and session reset passed.');
     console.log('Screenshots:', screenshots);
   } finally {
     await browser.close();
