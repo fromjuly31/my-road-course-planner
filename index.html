@@ -82,6 +82,8 @@
       border: 1px solid #b9cdb0; border-radius: 15px; background: #fffdf6; color: var(--ink);
       box-shadow: 0 14px 33px #263d2b2c, 0 2px 7px #263d2b12; text-align: start;
     }
+    .picker-popup.picker-inline { position: static; width: 100%; box-shadow: none; margin-top: 5px; }
+    .picker-inline .picker-options { max-height: 180px; overscroll-behavior: auto; }
     .picker-options { position: relative; display: grid; gap: 3px; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b7c9ae transparent; }
     .picker-option { display: flex; align-items: center; justify-content: space-between; gap: 7px; width: 100%; min-height: 44px; padding: 6px 9px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--ink); font-size: .91rem; text-align: start; }
     .picker-option span { overflow-wrap: anywhere; }
@@ -183,10 +185,11 @@
     .pagination { display: grid; grid-template-columns: 38px 64px 38px; justify-content: center; align-items: center; gap: 7px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .pagination .button { min-height: 38px; width: 38px; padding: 0; }
 
-    .student { width: min(100%, 540px); height: 100svh; height: min(100dvh, var(--visual-height, 100dvh)); margin-inline: auto; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
-    .student.scroll-view { display: flex; flex-direction: column; height: auto; min-height: 100svh; min-height: 100dvh; }
-    .scroll-view .student-body { display: flex; flex-direction: column; flex: 1 0 auto; overflow: visible; }
-    .scroll-view .stage { flex: 1 0 auto; min-height: 0; }
+    .student { width: min(100%, 540px); min-height: 100svh; margin-inline: auto; display: flex; flex-direction: column; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+    .student .student-body { display: flex; flex-direction: column; flex: 1 0 auto; overflow: visible; }
+    .student .stage { flex: 1 0 auto; min-height: 0; }
+    .student.input-view .student-body { flex: 0 0 auto; }
+    .input-view .site-credit { margin-top: auto; }
     .student .site-credit { padding-block: 5px max(5px, env(safe-area-inset-bottom)); font-size: .73rem; }
     .student-header { padding-block-start: max(6px, env(safe-area-inset-top)); display: grid; gap: 7px; padding-block-end: 7px; }
     .student-brand { display: flex; align-items: center; justify-content: space-between; min-height: 36px; gap: 7px; }
@@ -212,14 +215,16 @@
     .stage-join .road-art { width: min(66%, 204px, 26dvh); }
     .stage-join .field { max-width: 320px; text-align: start; width: 100%; }
     .stage-join .small { max-width: 27em; }
+    .input-view .stage-join .road-art { width: min(60%, 148px); }
+    .input-view .input { font-size: max(16px, 1rem); }
+    .student-form > .primary { width: 100%; margin-block-start: 5px; }
+    .stage-join > .primary { width: min(100%, 320px); }
     .student-actions { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: center; padding-block: 7px 6px; background: var(--page); }
     .scroll-view .student-actions { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
     .scroll-view:has(.elective-navigator, .result-groups) .student-actions { position: sticky; bottom: 0; z-index: 3; }
     .scroll-view .student-actions .form-error { grid-column: 1 / -1; }
     .student-actions .button { min-height: 47px; }
     .student-actions .button:only-child { grid-column: 1 / -1; }
-    .student-actions:has(.student-downloads) { grid-template-columns: minmax(0, 1fr); }
-    .student-downloads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .student-form { display: grid; gap: 7px; }
     .career-answer { display: grid; gap: 5px; }
     #career-form textarea { min-height: 58px; }
@@ -534,7 +539,7 @@
       .student-header { gap: 5px; padding-bottom: 5px; }
       .student-actions { padding-top: 5px; }
       .student-form { gap: 6px; }
-      #career-form textarea { height: 55px; min-height: 55px; padding-block: 7px; }
+      #career-form textarea { min-height: 70px; padding-block: 8px; }
       .stage-join .road-art { width: min(65%, 162px, 24dvh); }
     }
     @media (max-width: 369px) {
@@ -585,6 +590,7 @@
   <script src="assets/curriculum-data.js?v=20261214-1"></script>
   <script src="assets/workbook.js?v=20261214-1"></script>
   <script src="assets/result-image.js?v=20261214-1"></script>
+  <script src="assets/live-classroom.js?v=20261214-1"></script>
   <script>
     'use strict';
     const app = document.querySelector('#app');
@@ -592,15 +598,13 @@
     const toastBox = document.querySelector('#toast');
     const url = new URL(location.href);
     const studentLink = url.searchParams.has('join');
-    const invitation = {
-      key: url.searchParams.get('key') ?? url.searchParams.get('join'),
-      legacyCode: url.searchParams.has('key') ? url.searchParams.get('join') : null,
-      lesson: url.searchParams.get('lesson'),
-    };
+    const invitationKey = url.searchParams.get('join');
     const appSubtitle = '나만의 선택과목 설계하기';
     const exploringAnswer = '탐색 중';
     const localDataKey = 'my-road-demo-v1';
-    const activeDataKey = 'my-road-active-v1';
+    const teacherSessionKey = 'my-road-teacher-session-v1';
+    const studentSessionKey = `my-road-student-session-v1:${invitationKey}`;
+    const lastStudentRoomKey = 'my-road-last-student-room-v1';
     const classSettingsStorage = 'my-road-class-settings-v1';
     const builtInTemplates = new Map([DEFAULT_TEMPLATE, YANGYANG_2027_TEMPLATE].map((template) => [template.id, template]));
     const defaultClassSettings = { templateId: 'default', title: appSubtitle, mode: 'free', mission: {}, presentation: true, reflection: false };
@@ -611,6 +615,9 @@
     const newDraft = () => ({ career: '', university: '', department: '', reason: '', exploring: false, careerExploring: false, departmentExploring: false, picks: [{}, {}, {}, {}, {}, {}], requiredReviewed: [], completed: [], verified: false, present: false, reflection: '' });
     const teacher = { tab: 'settings', room: null, rooms: [], templates: [], students: [], editor: null, semester: 0, page: 0 };
     const student = { activity: null, participant: null, draft: newDraft(), stage: 0, semester: 0, group: null, resultView: 'category' };
+    let studentSession;
+    let stopLiveUpdates;
+    let liveRosterRevision = 0;
     const normalize = (name) => String(name).normalize('NFKC').replace(/\s/g, '').toLowerCase();
     const isExploring = (answer) => normalize(answer) === '탐색중';
     const subjectKey = (name) => {
@@ -700,6 +707,7 @@
         closePicker();
         return;
       }
+      if (popup.classList.contains('picker-inline')) return;
       const rect = anchor.getBoundingClientRect();
       const viewport = window.visualViewport;
       const viewLeft = viewport?.offsetLeft || 0;
@@ -768,8 +776,9 @@
       const control = anchor.closest('.picker');
       const field = subject ? anchor : control.querySelector('input');
       const label = subject ? '과목 검색 결과' : control.querySelector('[data-picker-label]').textContent;
+      const inline = field.name === 'department' && field.form?.dataset.form === 'career';
       const popup = document.createElement('div');
-      popup.className = 'picker-popup';
+      popup.className = inline ? 'picker-popup picker-inline' : 'picker-popup';
       popup.innerHTML = `<div class="search-field" ${control?.hasAttribute('data-searchable') ? '' : 'hidden'}>
         ${icon('search')}<input class="input picker-search" type="text" autocomplete="off" aria-label="${esc(label)} 검색" placeholder="목록 검색" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="picker-list">
       </div><div id="picker-list" class="picker-options" role="listbox" aria-label="${esc(label)}"></div>
@@ -778,11 +787,11 @@
         ? [...catalog.values()].map((course) => ({ value: course.name, label: course.name, detail: course.category }))
         : JSON.parse(control.dataset.options);
       openMenu = { anchor, popup, field, subject, source, list: popup.querySelector('[role="listbox"]') };
-      (anchor.closest('dialog[open]') || document.body).append(popup);
+      (inline ? control : anchor.closest('dialog[open]') || document.body).append(popup);
       anchor.setAttribute('aria-controls', 'picker-list');
       anchor.setAttribute('aria-expanded', 'true');
       drawPicker(direction);
-      if (field.name === 'department' && field.form?.dataset.form === 'career') popup.querySelector('.picker-search').focus({ preventScroll: true });
+      if (inline && !matchMedia('(pointer: coarse)').matches) popup.querySelector('.picker-search').focus({ preventScroll: true });
     }
 
     function selectPickerOption(node) {
@@ -1058,27 +1067,35 @@
       return (key) => reflected.has(key) ? 'reflected' : related?.has(key) ? 'related' : '';
     }
 
-    function readLocalData(key = localDataKey) {
-      const saved = localStorage.getItem(key);
+    function readLocalData() {
+      const saved = localStorage.getItem(localDataKey);
       return saved ? JSON.parse(saved) : { templates: [], activities: [], participants: [] };
     }
-    function updateLocalData(change, key = localDataKey) {
-      const data = readLocalData(key);
+    function updateLocalData(change) {
+      const data = readLocalData();
       const result = change(data);
-      localStorage.setItem(key, JSON.stringify(data));
+      localStorage.setItem(localDataKey, JSON.stringify(data));
       return result;
     }
 
-    function updateStudentData(change) {
-      if (!student.activity.studentCopy) return updateLocalData(change, activeDataKey);
-      return change({ activities: [student.activity], participants: student.participant ? [student.participant] : [] });
+    function readSession(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key));
+      } catch {
+        return null;
+      }
     }
-    function builtInTemplateForActivity(activity) {
-      const { templateId, title, semesters } = activity.curriculum;
-      const template = builtInTemplates.get(templateId);
-      if (template) return template;
-      if (title === DEFAULT_TEMPLATE.title && serialized(semesters) === serialized(DEFAULT_TEMPLATE.semesters)) return DEFAULT_TEMPLATE;
-      return null;
+
+    function restoreRoom(room) {
+      const template = builtInTemplates.get(room.curriculum.templateId);
+      return template ? {
+        ...room, curriculum: { templateId: template.id, title: template.title, school: template.school, semesters: template.semesters },
+      } : room;
+    }
+
+    function watchRoom(key) {
+      stopLiveUpdates?.();
+      stopLiveUpdates = key ? myRoadLive.listen(key, refreshActiveView) : null;
     }
 
     function activityUrl(activity) {
@@ -1086,81 +1103,16 @@
       link.search = '';
       link.hash = '';
       link.searchParams.set('join', activity.join_key);
-      const template = builtInTemplateForActivity(activity);
-      if (template) {
-        const settings = [activity.title, activity.mode, activity.mission, activity.allow_presentation, activity.allow_reflection];
-        if (template.id !== DEFAULT_TEMPLATE.id) settings.push(template.id);
-        const bytes = new TextEncoder().encode(JSON.stringify(settings));
-        link.searchParams.set('lesson', btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
-      }
       return link.href;
     }
 
-    function readStudentActivity() {
-      if (student.activity?.studentCopy) return student.activity;
-      return readLocalData(activeDataKey).activities.find((row) => row.join_key === invitation.key
-        && (!invitation.legacyCode || row.code === invitation.legacyCode)) || null;
+    function studentRequest(op, body, options) {
+      return myRoadLive.request(op, invitationKey, studentSession.access, body, options);
     }
 
-    function openSharedActivity() {
-      const current = readStudentActivity();
-      if (current || !invitation.lesson || invitation.legacyCode || invitation.lesson.length > 4000) return current;
-      let settings;
-      try {
-        const binary = atob(invitation.lesson.replace(/-/g, '+').replace(/_/g, '/'));
-        settings = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0))));
-      } catch {
-        return null;
-      }
-      if (!Array.isArray(settings)) return null;
-      const [title, mode, mission, allowPresentation, allowReflection, templateId = DEFAULT_TEMPLATE.id] = settings;
-      if (typeof title !== 'string' || !title.trim() || title.length > 100 || !['free', 'mission'].includes(mode)) return null;
-      const template = builtInTemplates.get(templateId);
-      if (!template) return null;
-      const missionFields = { career: 80, university: 100, department: 100, reason: 400 };
-      const sharedMission = Object.fromEntries(Object.entries(missionFields).map(([name, limit]) => {
-        const value = mission?.[name];
-        return [name, typeof value === 'string' ? value.slice(0, limit) : ''];
-      }));
-      if (mode === 'mission' && !sharedMission.career.trim()) return null;
-      if (readLocalData(activeDataKey).retiredLinks?.includes(invitation.key)) return null;
-      return {
-        id: uid(), title, join_key: invitation.key, status: 'active', studentCopy: true,
-        curriculum: { templateId: template.id, title: template.title, school: template.school, semesters: template.semesters },
-        mode, mission: mode === 'mission' ? sharedMission : {}, open_through: 5,
-        allow_presentation: allowPresentation === true, allow_reflection: allowReflection === true, presentation_order: [], created_at: new Date().toISOString(),
-      };
-    }
-
-    async function connectStudent(nickname) {
-      return updateStudentData((rows) => {
-        const activity = rows.activities.find((row) => row.id === student.activity.id && row.status === 'active');
-        if (!activity) throw new Error('수업이 종료됐어요.');
-        const roster = rows.participants.filter((row) => row.activity_id === activity.id);
-        if (roster.some((row) => normalize(row.nickname) === normalize(nickname))) throw new Error('이미 사용 중인 닉네임이에요.');
-        const participant = { id: uid(), activity_id: activity.id, nickname, draft: newDraft(), draft_version: 0, submission: null, version: 0, present: false, joined_at: new Date().toISOString() };
-        rows.participants.push(participant);
-        return participant;
-      });
-    }
-
-    async function writeStudentDraft(draft, submit, revision) {
-      return updateStudentData((rows) => {
-        const activity = rows.activities.find((row) => row.id === student.activity.id && row.status === 'active');
-        if (!activity) throw new Error('수업이 종료됐어요.');
-        const participant = rows.participants.find((row) => row.activity_id === activity.id && row.id === student.participant.id);
-        if (!participant || participant.draft_version !== revision) throw new Error('다른 탭에서 응답이 변경됐어요. 화면을 새로고침해 주세요.');
-        participant.draft = draft;
-        participant.draft_version++;
-        if (submit) {
-          participant.submission = draft;
-          participant.version++;
-          participant.present = Boolean(draft.present && activity.allow_presentation);
-          participant.submitted_at = new Date().toISOString();
-          activity.presentation_order = eligiblePresentationOrder(activity, rows.participants);
-        }
-        return { ...participant, presentation_rank: (activity.presentation_order || []).indexOf(participant.id) + 1 };
-      });
+    function rememberStudent(patch) {
+      studentSession = { ...studentSession, ...patch };
+      localStorage.setItem(studentSessionKey, JSON.stringify(studentSession));
     }
 
     function displayError(error) {
@@ -1171,6 +1123,8 @@
         activity_closed: '수업이 종료됐어요.',
         invalid_count: '현재 발표 희망자 수에 맞춰 추첨 인원을 확인해 주세요.',
         invalid_response: '과목 선택 조건과 진로 입력을 확인해 주세요.',
+        invalid_nickname: '닉네임은 2~20자로 입력해 주세요.',
+        live_connection: '수업 연결을 확인한 뒤 다시 시도해 주세요.',
         stale_draft: '다른 탭에서 응답이 변경됐어요. 화면을 새로고침해 주세요.',
         'Failed to fetch': '연결을 확인한 뒤 다시 시도해 주세요.',
       };
@@ -1183,7 +1137,7 @@
       app.innerHTML = `<div class="landing"><header class="landing-header">${brand(true)}${button('설정', 'open-settings', { glyph: 'settings' })}</header>
         <main class="landing-main"><section class="entry"><span class="chip">${icon('screen')} 교사 화면</span>
         <h1>나의 미래,<span>나의 선택!</span></h1>
-        ${button(`수업 시작하기 ${icon('right')}`, 'start-class', { className: 'primary entry-button' })}
+        ${button(`${readSession(teacherSessionKey) ? '수업 이어가기' : '수업 시작하기'} ${icon('right')}`, 'start-class', { className: 'primary entry-button' })}
         </section><div class="art-panel">${roadArt()}</div></main>${siteCredit()}</div>`;
     }
 
@@ -1193,19 +1147,35 @@
       teacher.templates = rows.templates;
     }
 
-    function loadRoster(room = teacher.room) {
-      if (!room) return [];
-      return readLocalData(room.status === 'active' ? activeDataKey : localDataKey).participants.filter((row) => row.activity_id === room.id);
+    function liveTeacherRequest(op, body) {
+      const session = readSession(teacherSessionKey);
+      if (!session) throw new Error('teacher_required');
+      return myRoadLive.request(op, session.room, session.access, body);
     }
 
-    function refreshRoom() {
-      if (!teacher.room || !['activity', 'archive-room'].includes(teacher.tab)) return;
-      const data = readLocalData(teacher.room.status === 'active' ? activeDataKey : localDataKey);
-      const room = data.activities.find((entry) => entry.id === teacher.room.id);
-      if (!room) return;
-      teacher.room = room;
-      teacher.students = data.participants.filter((row) => row.activity_id === room.id);
+    function updateLiveRoster(snapshot) {
+      liveRosterRevision++;
+      teacher.room = restoreRoom(snapshot.room);
+      teacher.students = snapshot.students;
       renderRoster();
+    }
+
+    async function refreshRoom() {
+      const room = teacher.room;
+      if (room?.status !== 'active') return;
+      if (readSession(teacherSessionKey)?.room !== room.join_key) {
+        leaveTeacher();
+        return;
+      }
+      const revision = liveRosterRevision;
+      const snapshot = await liveTeacherRequest('teacher');
+      if (teacher.room?.id !== room.id || liveRosterRevision !== revision) return;
+      if (snapshot) updateLiveRoster(snapshot);
+      else {
+        localStorage.removeItem(teacherSessionKey);
+        watchRoom();
+        leaveTeacher();
+      }
     }
 
     function teacherHeader(title, subtitle, actions = '') {
@@ -1221,7 +1191,7 @@
       const [header, content] = teacher.tab === 'editor' ? editorMarkup()
         : live || teacher.tab === 'archive-room' ? activityMarkup()
         : teacher.tab === 'archives' ? archiveMarkup() : teacher.tab === 'settings' ? classSettingsMarkup() : templatesMarkup();
-      app.innerHTML = `<div class="teacher${live ? ' teacher-live' : ''}"><header class="teacher-header">${brand(true)}<div class="inline"><span class="chip lavender">이 브라우저에 저장</span>${button('메인 화면', 'leave-teacher', { className: 'quiet', glyph: 'left' })}</div></header>
+      app.innerHTML = `<div class="teacher${live ? ' teacher-live' : ''}"><header class="teacher-header">${brand(true)}<div class="inline">${live ? '<span class="chip lavender">실시간 수업</span>' : ''}${button('메인 화면', 'leave-teacher', { className: 'quiet', glyph: 'left' })}</div></header>
         ${live ? '' : `<nav class="teacher-nav" aria-label="설정 메뉴">${tabs.map(([id, label, glyph]) => button(label, 'teacher-tab', { glyph, data: id, attrs: current(active === id) })).join('')}</nav>`}
         <main class="desk">${header}<div class="desk-body">${content}</div></main>${siteCredit()}</div>`;
       if (live || teacher.tab === 'archive-room') {
@@ -1425,18 +1395,32 @@
     }
 
     async function createActivity() {
+      if (await resumeTeacher()) return;
       const settings = readClassSettings();
       const template = checkedClassTemplate(settings);
       const { title, mode, mission, presentation, reflection } = settings;
-      const activity = {
-        id: uid(), title, join_key: token(), status: 'active', curriculum: { templateId: template.id, title: template.title, school: template.school, semesters: template.semesters },
-        mode, mission: mode === 'mission' ? mission : {}, open_through: 5,
-        allow_presentation: presentation, allow_reflection: reflection, presentation_order: [], created_at: new Date().toISOString(),
+      const curriculum = builtInTemplates.has(template.id)
+        ? { templateId: template.id }
+        : { templateId: template.id, title: template.title, school: template.school, semesters: template.semesters };
+      const definition = {
+        title, mode, mission: mode === 'mission' ? mission : {}, curriculum,
+        allow_presentation: presentation, allow_reflection: reflection,
       };
-      updateLocalData((rows) => {
-        rows.activities.unshift(activity);
-      }, activeDataKey);
-      await openRoom(activity, []);
+      const session = { room: token(), access: token() };
+      localStorage.setItem(teacherSessionKey, JSON.stringify(session));
+      const snapshot = await liveTeacherRequest('create', definition);
+      openRoom(restoreRoom(snapshot.room), snapshot.students);
+    }
+
+    async function resumeTeacher() {
+      if (!readSession(teacherSessionKey)) return false;
+      const snapshot = await liveTeacherRequest('teacher');
+      if (!snapshot) {
+        localStorage.removeItem(teacherSessionKey);
+        return false;
+      }
+      openRoom(restoreRoom(snapshot.room), snapshot.students);
+      return true;
     }
 
     const qrCache = new Map();
@@ -1456,11 +1440,12 @@
       return `<img class="qr-image" src="${source}" alt="${esc(activity.title)} 학생 참여 QR 코드" style="--qr-step:${gridSize}px">`;
     }
 
-    async function openRoom(room, roster) {
+    function openRoom(room, roster) {
       teacher.room = room;
       teacher.tab = room.status === 'saved' ? 'archive-room' : 'activity';
       teacher.page = 0;
-      teacher.students = roster ?? await loadRoster();
+      teacher.students = roster ?? readLocalData().participants.filter((row) => row.activity_id === room.id);
+      watchRoom(room.status === 'active' ? room.join_key : null);
       renderTeacher();
     }
 
@@ -1493,7 +1478,7 @@
     function rosterGroup(title, rows, emptyText, glyph = '', ranks = new Map()) {
       return `<section class="roster-group${glyph ? ' roster-volunteers' : ''}" aria-label="${title}">
         <h3>${glyph ? icon(glyph) : ''}${title} <span class="small">${rows.length}명</span></h3>
-        ${rows.length ? `<div class="list">${rows.map((row) => `<div class="item"><div class="item-text"><strong class="clip">${esc(row.nickname)}</strong>
+        ${rows.length ? `<div class="list">${rows.map((row) => `<div class="item"><div class="item-text"><strong class="clip">${esc(row.nickname || '닉네임 입력 중')}</strong>
           ${row.submission ? `<span class="small">제출 ${esc(row.version)}차${ranks.has(row.id) ? ` · 발표 ${ranks.get(row.id)}번째` : ''}</span>` : ''}</div>
           ${row.submission ? button('응답 보기', 'view-response', { data: row.id }) : ''}</div>`).join('')}</div>` : `<p class="small">${emptyText}</p>`}
       </section>`;
@@ -1510,28 +1495,26 @@
       const ranks = new Map(eligiblePresentationOrder(room, students).map((id, index) => [id, index + 1]));
       return `<div class="summary">${[['참여', students.length], ['제출', finished.length], ['발표 희망', candidates.length]].map(([label, value]) => `<div class="metric"><span class="small">${label}</span><strong>${value}</strong></div>`).join('')}</div>
         <div class="inline spread"><h2>참여 학생</h2><div class="inline">
-        ${active ? button('학생 Excel 가져오기', 'import-results', { glyph: 'archive' }) : ''}
         ${active && room.allow_presentation ? button('발표자 추첨', 'draw-form', { glyph: 'star', attrs: disabled(!candidates.length || drawInProgress) }) : ''}
         ${ranks.size ? button('발표 보기', 'present', { glyph: 'screen', attrs: disabled(drawInProgress) }) : ''}</div></div>
         <div class="roster-groups page-items">
           ${room.allow_presentation || candidates.length ? rosterGroup('발표 희망', candidates, '아직 발표를 희망한 학생이 없어요.', 'hand-raise', ranks) : ''}
           ${rosterGroup('제출 완료', completed, '발표 희망 외 제출이 아직 없어요.')}
-          ${inProgress.length ? rosterGroup('선택 중', inProgress) : ''}
+          ${inProgress.length ? rosterGroup('참여 중', inProgress) : ''}
         </div>`;
     }
 
     function activityMarkup() {
       const room = teacher.room;
       const active = room.status === 'active';
-      const shareable = Boolean(builtInTemplateForActivity(room));
       const activeActions = button('내보내기', 'export-results', { className: 'primary', glyph: 'archive' })
         + button('종료하기', 'end-form', { className: 'danger' });
       const header = teacherHeader(room.title, active ? '수업 진행 중' : '저장한 수업', active ? activeActions : button('결과 목록', 'teacher-tab', { data: 'archives', glyph: 'left' }));
-      const qrPanel = active ? `<section class="panel qr-panel"><h2>${shareable ? '학생 참여 QR' : '학생 화면'}</h2>
-        ${shareable ? `${qrImage(room)}<div class="inline">${button('QR 확대', 'enlarge-qr')}${button('링크 복사', 'copy-link', { glyph: 'copy' })}</div>` : ''}
-        <a class="button" href="${esc(activityUrl(room))}" target="_blank" rel="noopener">${shareable ? '학생 화면 열기 ↗' : '같은 브라우저에서 학생 화면 열기 ↗'}</a>
-        <p class="small">${shareable ? '다른 기기에서 참여한 학생에게 제출용 Excel을 받아 ‘학생 Excel 가져오기’로 모으세요.' : '편제표 사본은 같은 브라우저에서 열 수 있어요. 여러 기기에 참여 QR을 공유하려면 수업 기본값에서 학교 기본 편제표를 선택하세요.'}</p>
-        </section>` : `<section class="panel stack"><h2>수업 기록</h2><p class="small">${esc(room.curriculum.title)}</p><p class="small">${dateText(room.ended_at)} 종료</p>${button('Excel 내려받기', 'export-results', { className: 'primary' })}${button('학생 Excel 가져오기', 'import-results', { glyph: 'archive' })}${button('저장 자료 삭제', 'delete-archive', { className: 'danger', data: room.id })}</section>`;
+      const qrPanel = active ? `<section class="panel qr-panel"><h2>학생 참여 QR</h2>
+        ${qrImage(room)}<div class="inline">${button('QR 확대', 'enlarge-qr')}${button('링크 복사', 'copy-link', { glyph: 'copy' })}</div>
+        <a class="button" href="${esc(activityUrl(room))}" target="_blank" rel="noopener">학생 화면 열기 ↗</a>
+        <p class="small">학생이 접속하거나 제출하면 참여 명단에 자동으로 표시돼요.</p>
+        </section>` : `<section class="panel stack"><h2>수업 기록</h2><p class="small">${esc(room.curriculum.title)}</p><p class="small">${dateText(room.ended_at)} 종료</p>${button('Excel 내려받기', 'export-results', { className: 'primary' })}${button('저장 자료 삭제', 'delete-archive', { className: 'danger', data: room.id })}</section>`;
       return [header, `<div class="room">${qrPanel}<section class="panel stack paged" id="room-roster">${rosterMarkup()}</section></div>`];
     }
 
@@ -1554,14 +1537,10 @@
       </form>`);
     }
 
-    function closeActiveRoom(room) {
-      if (room?.status !== 'active') return;
-      updateLocalData((data) => {
-        if (!data.activities.some((activity) => activity.id === room.id)) return;
-        data.retiredLinks = [...(data.retiredLinks || []), room.join_key].slice(-100);
-        data.activities = data.activities.filter((activity) => activity.id !== room.id);
-        data.participants = data.participants.filter((row) => row.activity_id !== room.id);
-      }, activeDataKey);
+    async function closeActiveRoom() {
+      await liveTeacherRequest('close');
+      localStorage.removeItem(teacherSessionKey);
+      watchRoom();
     }
 
     function deleteArchive(room) {
@@ -1586,8 +1565,8 @@
         ${response.reflection ? `<p class="small">한 줄 소감 · ${esc(response.reflection)}</p>` : ''}</div>`;
     }
 
-    function drawForm(count = 1) {
-      refreshRoom();
+    async function drawForm(count = 1) {
+      await refreshRoom();
       const total = presentationCandidates(teacher.students).length;
       if (!total) {
         showDialog('발표자 추첨', '<p class="small">아직 발표를 희망한 학생이 없어요.</p>');
@@ -1596,20 +1575,6 @@
       showDialog('발표자 추첨', `<form class="stack" data-form="draw" novalidate>${stepper('추첨할 인원', 'count', { min: 1, max: total, value: Math.min(count, total), required: true, hint: `희망자 ${total}명` })}
         ${notice()}<div class="dialog-footer">${submitButton('추첨하기')}</div></form>`);
       dialog.querySelector('[name="count"]').focus();
-    }
-
-    function selectPresenters(roomId, count) {
-      return updateLocalData((data) => {
-        const room = data.activities.find((item) => item.id === roomId && item.status === 'active' && item.allow_presentation);
-        if (!room) throw new Error('activity_unavailable');
-        const choices = presentationCandidates(data.participants.filter((row) => row.activity_id === roomId)).map((row) => row.id);
-        if (count > choices.length) throw new Error('invalid_count');
-        for (let i = choices.length - 1; i > 0; i--) {
-          const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
-          [choices[i], choices[j]] = [choices[j], choices[i]];
-        }
-        room.presentation_order = choices.slice(0, count);
-      }, activeDataKey);
     }
 
     async function drawPresenters(count) {
@@ -1630,12 +1595,13 @@
       try {
         if (spin) await spin.finished.catch(() => {});
         if (teacher.room?.id !== room.id || teacher.room.status !== 'active' || !dialog.open || !stage.isConnected) return;
-        selectPresenters(room.id, count);
-        refreshRoom();
-        showPresentation();
+        const snapshot = await liveTeacherRequest('draw', { count });
+        if (!snapshot || teacher.room?.id !== room.id) return;
+        updateLiveRoster(snapshot);
+        if (stage.isConnected && dialog.open) showPresentation();
       } catch (error) {
         if (dialog.open && stage.isConnected) {
-          drawForm(count);
+          await drawForm(count);
           setError(dialog, displayError(error));
         } else throw error;
       } finally {
@@ -1761,7 +1727,7 @@
       return document.fullscreenElement === screen ? document.exitFullscreen() : screen.requestFullscreen();
     }
 
-    function downloadWorkbook(room, students, filename, submission) {
+    function downloadWorkbook(room, students, filename) {
       const summary = [['수업', '닉네임', '진로', '대학', '학과', '제출 버전', '발표 희망', ...schoolYears.map((_, index) => semesterName(index)), '진로 선택 이유', '한 줄 소감', '편제표']];
       const detail = [['수업', '닉네임', '학기', '과목', '교과군', '구분', '학점']];
       for (const row of students) {
@@ -1775,7 +1741,7 @@
           detail.push([room.title, row.nickname, semesterName(course.semester), course.name, course.category, course.required ? '필수' : '선택', course.credits]);
         }
       }
-      downloadFile(myRoadWorkbook.create(summary, detail, submission), filename);
+      downloadFile(myRoadWorkbook.create(summary, detail), filename);
     }
 
     function downloadFile(file, filename) {
@@ -1787,23 +1753,17 @@
       setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
     }
 
-    function exportResults() {
+    async function exportResults() {
+      const id = teacher.room.id;
+      await refreshRoom();
       const room = teacher.room;
-      const roster = loadRoster(room).filter((row) => row.submission);
+      if (room?.id !== id) return;
+      const roster = teacher.students.filter((row) => row.submission);
       if (!roster.length) {
         showToast('내보낼 제출 결과가 없어요.');
         return;
       }
       downloadWorkbook(room, roster, `My-Road-${room.title}-수업-결과.xlsx`);
-    }
-
-    function exportStudentResult() {
-      const row = student.participant;
-      if (!row?.submission) return;
-      const { id, nickname, version, submitted_at, submission } = row;
-      downloadWorkbook(student.activity, [row], `My-Road-${nickname}-과목-선택.xlsx`, {
-        format: 'my-road-submission-v1', key: student.activity.join_key, id, nickname, version, submitted_at, submission,
-      });
     }
 
     async function exportStudentImage() {
@@ -1834,82 +1794,6 @@
       downloadFile(file, `My-Road-${nickname}-과목-선택-결과.png`);
     }
 
-    function studentDownloadButtons() {
-      const separateDevice = student.activity.studentCopy;
-      return `<div class="student-downloads">${button(separateDevice ? '제출용 Excel 받기' : 'Excel 내려받기', 'export-student-result', { className: separateDevice ? 'primary' : '' })}${button('결과지 이미지 저장', 'export-student-image', { className: separateDevice ? '' : 'primary' })}</div>`;
-    }
-
-    function importResultsForm() {
-      showDialog('학생 Excel 가져오기', `<form class="stack" data-form="import-results">
-        <p class="small">학생이 내려받은 제출용 Excel 파일을 여러 개 선택하면 응답과 발표 희망이 함께 반영돼요.</p>
-        <label class="field">학생 결과 Excel 원본<input class="input" type="file" name="files" accept=".xlsx" multiple required></label>
-        ${notice()}<div class="dialog-footer">${submitButton('가져오기')}</div></form>`);
-    }
-
-    function importedParticipant(payload, room) {
-      if (payload?.format !== 'my-road-submission-v1') throw new Error('학생 결과 파일을 확인해 주세요.');
-      if (payload.key !== room.join_key) throw new Error('다른 수업의 제출 파일이에요.');
-      const { id, nickname, version, submitted_at, submission } = payload;
-      if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/i.test(id)
-        || typeof nickname !== 'string' || !nickname.trim() || nickname.length > 24
-        || !Number.isSafeInteger(version) || version < 1 || typeof submitted_at !== 'string' || !Number.isFinite(Date.parse(submitted_at))
-        || !Array.isArray(submission?.picks) || submission.picks.length !== schoolYears.length) {
-        throw new Error('학생 결과 파일의 제출 정보가 올바르지 않아요.');
-      }
-      const draft = newDraft();
-      for (const [field, max] of Object.entries({ career: 80, university: 100, department: 100, reason: 400, reflection: 200 })) {
-        const value = submission[field];
-        draft[field] = typeof value === 'string' ? value.slice(0, max) : '';
-      }
-      for (const field of ['exploring', 'careerExploring', 'departmentExploring']) draft[field] = submission[field] === true;
-      draft.present = room.allow_presentation && submission.present === true;
-      if (!room.allow_reflection) draft.reflection = '';
-      for (const [index, term] of room.curriculum.semesters.entries()) {
-        const picked = submission.picks[index];
-        draft.picks[index] = Object.fromEntries(term.groups.map((group) => {
-          const ids = Array.isArray(picked?.[group.id]) ? new Set(picked[group.id]) : new Set();
-          return [group.id, group.courses.filter((course) => ids.has(course.id)).map((course) => course.id)];
-        }));
-        if (semesterIssue(term, draft.picks[index])) throw new Error('선택 조건을 충족하지 않은 제출 파일이에요.');
-        draft.requiredReviewed.push(index);
-        draft.completed.push(index);
-      }
-      draft.verified = true;
-      return { id, activity_id: room.id, nickname: nickname.trim(), version, submitted_at, submission: draft, present: draft.present };
-    }
-
-    async function importResults(_, data) {
-      const room = teacher.room;
-      const files = data.getAll('files').filter((file) => file.size > 0);
-      const attempts = await Promise.allSettled(files.map(async (file) => importedParticipant(await myRoadWorkbook.readSubmission(file), room)));
-      if (teacher.room?.id !== room.id) return;
-      const imported = attempts.filter((result) => result.status === 'fulfilled').map((result) => result.value);
-      const failures = attempts.filter((result) => result.status === 'rejected');
-      if (!imported.length) throw failures[0]?.reason || new Error('학생 결과 Excel 파일을 선택해 주세요.');
-      const saved = updateLocalData((local) => {
-        const target = local.activities.find((activity) => activity.id === room.id && !activity.studentCopy);
-        if (!target) throw new Error('수업을 찾을 수 없어요.');
-        let changed = 0;
-        for (const row of imported) {
-          const index = local.participants.findIndex((item) => item.activity_id === room.id && item.id === row.id);
-          if (index < 0) {
-            local.participants.push({ ...row, imported: true, draft: {}, draft_version: 0, joined_at: row.submitted_at });
-          } else {
-            const existing = local.participants[index];
-            if (existing.version >= row.version) continue;
-            local.participants[index] = { ...existing, ...row, imported: true };
-          }
-          changed++;
-        }
-        target.presentation_order = eligiblePresentationOrder(target, local.participants);
-        return changed;
-      }, room.status === 'active' ? activeDataKey : localDataKey);
-      refreshRoom();
-      dialog.close();
-      const skipped = imported.length - saved;
-      const messages = [`${saved}건 저장`, skipped ? `이미 저장된 제출 ${skipped}건` : '', failures.length ? `가져오지 못한 파일 ${failures.length}개` : ''];
-      showToast(messages.filter(Boolean).join(' · '));
-    }
     // Student journey
     function careerReady() {
       const { career, department, exploring } = student.draft;
@@ -1945,17 +1829,15 @@
       closePicker();
       if (!student.activity || student.activity.status !== 'active') {
         if (dialog.open) dialog.close();
-        const submitted = student.participant?.submission;
-        statusView(student.activity ? '수업이 종료됐어요' : '참여할 수 없는 수업이에요',
-          submitted ? '화면을 나가기 전에 제출 결과를 내려받을 수 있어요.' : '선생님이 안내한 QR이나 링크를 확인해 주세요.',
-          false, submitted ? studentDownloadButtons() : '');
+        statusView(student.activity ? '수업이 종료됐어요' : '참여할 수 없는 수업이에요', '선생님이 안내한 QR이나 링크를 확인해 주세요.');
         return;
       }
       const [content, controls] = [joinStage, careerStage, courseStage, resultStage, submitStage][student.stage]();
       const title = esc(student.activity.title.trim() === '나만의 고등학교 설계하기' ? appSubtitle : student.activity.title);
       const scrolls = student.stage === 2 || student.stage === 3;
-      app.innerHTML = `<div class="student${scrolls ? ' scroll-view' : ''}"><header class="student-header"><div class="student-brand">${brand()}<span class="small clip" title="${title}">${title}</span></div>${journeyMarkup()}</header>
-        <main class="student-body" id="student-main">${content}</main><div class="student-actions">${controls}</div>${siteCredit()}</div>`;
+      const inputView = student.stage <= 1;
+      app.innerHTML = `<div class="student${scrolls ? ' scroll-view' : ''}${inputView ? ' input-view' : ''}"><header class="student-header"><div class="student-brand">${brand()}<span class="small clip" title="${title}">${title}</span></div>${journeyMarkup()}</header>
+        <main class="student-body" id="student-main">${content}</main>${controls ? `<div class="student-actions">${controls}</div>` : ''}${siteCredit()}</div>`;
       centerCurrentOption();
       if (student.stage === 3 && student.draft.verified) {
         updateResultHighlights(feedbackFor(student.activity, student.draft), personCareer(student.activity, student.draft));
@@ -1972,9 +1854,8 @@
 
     function joinStage() {
       return [`<form class="stage stage-join" id="join-form" data-form="join" novalidate>${roadArt()}<div class="stage-title"><h1>나만의 길을 열어요!</h1><p class="small">수업에 사용할 닉네임을 정해요.</p></div>
-        <label class="field">닉네임<input class="input" name="nickname" required minlength="2" maxlength="20" placeholder="실명 대신 닉네임" autocomplete="off" enterkeyhint="go"></label>
-        <p class="small">${student.activity.studentCopy ? '과목을 고른 뒤 제출용 Excel을 내려받아 선생님께 보내세요.' : '과목을 고르고 제출하면 선생님 화면에 바로 표시돼요.'}</p>${notice()}</form>`,
-        '<button class="button primary" type="submit" form="join-form">참여하기</button>'];
+        <label class="field">닉네임<input class="input" name="nickname" value="${esc(studentSession?.nickname || '')}" required minlength="2" maxlength="20" placeholder="실명 대신 닉네임" autocomplete="off" enterkeyhint="go"></label>
+        ${notice()}<button class="button primary" type="submit" form="join-form">참여하기</button></form>`, ''];
     }
 
     function careerAnswer(name, label, example, value, exploring) {
@@ -1992,7 +1873,7 @@
         const mission = activity.mission;
         return [`<section class="stage"><div class="stage-title"><span class="small">선생님이 주신 미션</span><h1>${esc(mission.career)}</h1></div>
           <div class="mission stack">${mission.department ? `<strong>${esc(mission.department)}</strong>` : ''}<p class="mission-preview">${esc(mission.reason || '이 진로에 어울리는 과목을 골라 봐요.')}</p>
-          ${mission.reason ? button('미션 자세히 보기', 'show-mission', { glyph: 'info' }) : ''}</div></section>`, stageButton('과목 선택 시작', 'save-career')];
+          ${mission.reason ? button('미션 자세히 보기', 'show-mission', { glyph: 'info' }) : ''}</div>${stageButton('과목 선택 시작', 'save-career')}</section>`, ''];
       }
       const department = departmentsByName.get(normalize(draft.department)) || '';
       return [`<section class="stage"><div class="stage-title"><h1>희망 진로와 학과</h1></div>
@@ -2001,8 +1882,8 @@
           <div class="career-answer">${picker('희망 학과', 'department', studentDepartmentChoices, department, { locked: draft.departmentExploring, lockedLabel: exploringAnswer, searchable: true, glyph: 'search' })}
           ${checkbox('departmentExploring', '희망 학과 탐색 중', draft.departmentExploring)}</div>
           <label class="field"><span>진로 설명 <small>선택</small></span><textarea class="input" name="reason" rows="2" maxlength="200" placeholder="관심을 갖게 된 이유나 하고 싶은 일을 적어 봐요.">${esc(draft.reason)}</textarea></label>
-          ${notice()}
-        </form></section>`, '<button class="button primary" type="submit" form="career-form">과목 선택 시작</button>'];
+          ${notice()}<button class="button primary" type="submit" form="career-form">과목 선택 시작</button>
+        </form></section>`, ''];
     }
 
     function currentSemester() {
@@ -2230,12 +2111,9 @@
     function submitStage() {
       if (submissionCurrent()) {
         const rank = student.participant.presentation_rank;
-        const separateDevice = student.activity.studentCopy;
-        const title = separateDevice ? '과목 선택 결과가 준비됐어요!' : '과목 선택 결과를 제출했어요!';
-        const message = separateDevice ? '제출용 Excel을 받아 선생님께 보내면 결과와 발표 희망이 전달돼요.' : '화면을 나가기 전에 내 결과를 내려받을 수 있어요.';
-        return [`<section class="stage stage-join">${roadArt()}<div class="stage-title"><h1>${title}</h1><p class="small">${message}</p></div>
+        return [`<section class="stage stage-join">${roadArt()}<div class="stage-title"><h1>과목 선택 결과를 제출했어요!</h1><p class="small">선생님 화면에 제출 결과가 반영됐어요.</p></div>
           <span class="chip" data-presentation-rank role="status" ${rank ? '' : 'hidden'}>${rank ? `발표 순서 ${rank}번째` : ''}</span></section>`,
-          studentDownloadButtons() + stageButton('다시 설계하기', 'redesign', '', 'pencil')];
+          stageButton('과목 선택 수정하기', 'redesign', '', 'pencil') + button('결과지 이미지 저장', 'export-student-image', { className: 'primary' })];
       }
       return [`<section class="stage stage-join"><span class="result-step-icon">${icon('send')}</span><h1>과목 선택 결과 제출</h1></section>`,
         `${studentBack()}${stageButton('제출 준비', 'prepare-submit', 'primary', 'send')}`];
@@ -2256,23 +2134,34 @@
       showDialog('과목 선택 결과 제출', `<form class="student-result-dialog" id="submit-form" data-form="response" novalidate>
         ${presentation || (activity.allow_reflection ? '' : '<p class="small">제출한 결과는 지금 열린 수업에서 확인할 수 있어요.</p>')}
         ${activity.allow_reflection ? `<label class="field"><span>한 줄 소감 <small>선택</small></span><textarea class="input" name="reflection" maxlength="200" rows="2" placeholder="어떤 선택이 가장 기억에 남나요?">${esc(draft.reflection)}</textarea></label>` : ''}
-        ${notice()}${submitButton(`${icon('send')}${activity.studentCopy ? '제출 파일 준비' : participant.submission ? '다시 제출하기' : '제출하기'}`)}</form>`);
+        ${notice()}${submitButton(`${icon('send')}${participant.submission ? '다시 제출하기' : '제출하기'}`)}</form>`);
     }
 
     let saveQueue = Promise.resolve();
     let autosave;
     function saveDraft(submit = false) {
-      if (!student.participant) return Promise.resolve();
+      if (!student.participant || student.activity.status !== 'active') return Promise.resolve();
       clearTimeout(autosave);
       const snapshot = clone(student.draft);
+      rememberStudent({ draft: snapshot });
       const ready = saveQueue.then(async () => {
-        student.participant = await writeStudentDraft(snapshot, submit, student.participant.draft_version);
+        if (!student.participant || student.activity.status !== 'active') return;
+        const result = await studentRequest('save', { draft: snapshot, submit, revision: student.participant.draft_version });
+        if (!result) {
+          closeStudentSession();
+          throw new Error('activity_closed');
+        }
+        if (student.activity.status !== 'active') return;
+        student.participant = result.student;
+        if (serialized(studentSession.draft) === serialized(snapshot)) rememberStudent({ draft: null });
       });
       saveQueue = ready.catch(() => {});
       return ready;
     }
 
     function saveSoon() {
+      if (!student.participant || student.activity.status !== 'active') return;
+      rememberStudent({ draft: student.draft });
       clearTimeout(autosave);
       autosave = setTimeout(() => saveDraft().catch((error) => showToast(displayError(error))), 420);
     }
@@ -2308,7 +2197,10 @@
       const address = locationFor(student.stage);
       const addressChanged = location.href !== address.href;
       if (previous === student.stage && !addressChanged) return;
-      if (addressChanged) (push ? history.pushState : history.replaceState).call(history, null, '', address);
+      if (addressChanged) {
+        (push ? history.pushState : history.replaceState).call(history, null, '', address);
+        rememberStudent({ hash: address.hash });
+      }
       const switchingOption = previous === 2 && student.stage === 2 && student.group !== null && app.querySelector('.elective-navigator');
       if (switchingOption) showElectiveOption();
       else renderStudent();
@@ -2435,32 +2327,58 @@
 
     async function openStudent() {
       document.body.dataset.role = 'student';
-      if (!/^[a-f0-9]{32}$/.test(invitation.key || '') || (invitation.legacyCode !== null && !/^\d{6}$/.test(invitation.legacyCode))) {
+      if (!/^[a-f0-9]{32}$/.test(invitationKey || '')) {
         statusView('참여 주소를 다시 확인해 주세요', '선생님이 안내한 QR이나 링크로 들어와 주세요.');
         return;
       }
       statusView('수업을 여는 중', '잠시만 기다려 주세요.');
       try {
-        student.activity = openSharedActivity();
-        if (student.activity) readLocation();
+        studentSession = readSession(studentSessionKey) || { access: token() };
+        rememberStudent({});
+        const snapshot = await studentRequest('join');
+        if (!snapshot) {
+          closeStudentSession();
+          return;
+        }
+        localStorage.setItem(lastStudentRoomKey, invitationKey);
+        student.activity = restoreRoom(snapshot.room);
+        student.participant = snapshot.student.nickname ? snapshot.student : null;
+        const pending = studentSession.draft;
+        student.draft = restoreDraft(pending || snapshot.student.draft);
+        if (!location.hash && studentSession.hash) {
+          const address = new URL(location.href);
+          address.hash = studentSession.hash;
+          history.replaceState(null, '', address);
+        }
+        readLocation();
         renderStudent();
+        watchRoom(invitationKey);
+        if (pending && student.participant) saveSoon();
       } catch (error) {
         statusView('수업에 연결할 수 없어요', displayError(error), true);
       }
     }
 
-    function refreshStudent() {
+    function closeStudentSession() {
+      watchRoom();
+      clearTimeout(autosave);
+      localStorage.removeItem(studentSessionKey);
+      if (localStorage.getItem(lastStudentRoomKey) === invitationKey) localStorage.removeItem(lastStudentRoomKey);
+      student.activity = student.activity ? { ...student.activity, status: 'closed' } : null;
+      student.participant = null;
+      student.draft = newDraft();
+      renderStudent();
+    }
+
+    async function refreshStudent() {
       if (!student.activity || student.activity.status !== 'active' || document.visibilityState === 'hidden') return;
-      const room = readStudentActivity();
-      if (!room || room.status !== 'active') {
-        const previous = student.activity;
-        student.activity = room || { ...previous, status: 'closed' };
-        renderStudent();
+      const snapshot = await studentRequest('student');
+      if (!snapshot) {
+        closeStudentSession();
         return;
       }
-      student.activity = room;
       if (student.participant?.submission) {
-        const rank = (room.presentation_order || []).indexOf(student.participant.id) + 1;
+        const rank = snapshot.student.presentation_rank;
         if ((student.participant.presentation_rank || 0) !== rank) {
           student.participant.presentation_rank = rank;
           const badge = app.querySelector('[data-presentation-rank]');
@@ -2497,7 +2415,7 @@
     }
 
     function leaveTeacher() {
-      closeActiveRoom(teacher.room);
+      watchRoom();
       teacher.room = null;
       teacher.students = [];
       teacher.editor = null;
@@ -2506,6 +2424,7 @@
     }
 
     async function switchTeacher(tab) {
+      watchRoom();
       teacher.tab = tab;
       teacher.room = null;
       teacher.page = 0;
@@ -2563,7 +2482,7 @@
     }
 
     function closeRoomForm() {
-      showDialog('수업 종료', `<div class="stack"><p>수업을 종료하면 이 브라우저의 참여와 제출 내역이 초기화돼요. 필요하면 먼저 Excel로 내보내세요.</p><div class="dialog-footer">
+      showDialog('수업 종료', `<div class="stack"><p>수업을 종료하면 모든 기기의 참여와 제출 내역이 삭제돼요. 결과가 필요하면 먼저 내보내기를 눌러 주세요.</p><div class="dialog-footer">
         ${button('취소', 'close-dialog')}${button('종료하기', 'finish-room', { className: 'danger' })}</div></div>`);
     }
 
@@ -2579,7 +2498,7 @@
       'close-dialog': () => dialog.close(),
       'start-class': (_, node) => withTeacherAccess(node, createActivity),
       'open-settings': (_, node) => enterTeacher('settings', node),
-      'leave-teacher': () => teacher.room?.status === 'active' ? closeRoomForm() : leaveTeacher(),
+      'leave-teacher': leaveTeacher,
       'teacher-tab': (data) => switchTeacher(data),
       'teacher-page': (data) => { pullEditor(); teacher.page = Number(data); renderTeacher(); },
       'edit-template': (data) => editTemplate(data),
@@ -2615,15 +2534,19 @@
       present: showPresentation,
       'presentation-fullscreen': togglePresentationFullscreen,
       'end-form': closeRoomForm,
-      'finish-room': () => {
-        dialog.close();
-        leaveTeacher();
-        showToast('수업을 종료했어요.');
+      'finish-room': async (_, button) => {
+        button.disabled = true;
+        try {
+          await closeActiveRoom();
+          dialog.close();
+          leaveTeacher();
+          showToast('수업을 종료했어요.');
+        } finally {
+          button.disabled = false;
+        }
       },
       'delete-archive': deleteArchiveForm,
       'export-results': exportResults,
-      'import-results': importResultsForm,
-      'export-student-result': exportStudentResult,
       'export-student-image': exportStudentImage,
       retry: openStudent,
       stage: (data) => {
@@ -2663,7 +2586,7 @@
         student.draft.present = active;
         draftChanged(false);
       },
-      redesign: () => goStage(1),
+      redesign: () => goSemester(0),
     };
 
     const forms = {
@@ -2685,12 +2608,17 @@
       join: async (_, data) => {
         const nickname = String(data.get('nickname')).trim();
         if (nickname.length < 2 || nickname.length > 20) throw new Error('닉네임은 2~20자로 입력해 주세요.');
-        student.participant = await connectStudent(nickname);
-        student.draft = newDraft();
+        const snapshot = await studentRequest('name', { nickname });
+        if (!snapshot) {
+          closeStudentSession();
+          return;
+        }
+        student.participant = snapshot.student;
+        student.draft = restoreDraft(snapshot.student.draft);
+        rememberStudent({ nickname: null });
         goStage(1);
       },
       career: saveCareer,
-      'import-results': importResults,
       response: async (_, data) => {
         if (stageAccess() < 4 || student.activity.curriculum.semesters.some((semester, index) => semesterIssue(semester, student.draft.picks[index]))) throw new Error('제출하기 전에 과목 선택 조건을 확인해 주세요.');
         student.draft.present = student.activity.allow_presentation && Boolean(student.draft.present);
@@ -2810,6 +2738,7 @@
         else showPicker(target);
       }
       if (openMenu && target.matches('.picker-search')) drawPicker();
+      if (target.form?.dataset.form === 'join' && target.name === 'nickname') rememberStudent({ nickname: target.value });
       if (target.form?.dataset.form === 'career' && (target.type === 'text' || target.name === 'reason')) {
         updateCareer(new FormData(target.form));
         setError(target.form, '');
@@ -2820,12 +2749,25 @@
       }
     });
 
-    function refreshActiveView() {
+    let refreshing = false;
+    let refreshQueued = false;
+    async function refreshActiveView() {
+      if (refreshing) {
+        refreshQueued = true;
+        return;
+      }
+      refreshing = true;
       try {
-        if (studentLink) refreshStudent();
-        else if (teacher.room?.status === 'active') refreshRoom();
+        if (studentLink) await refreshStudent();
+        else if (teacher.room?.status === 'active') await refreshRoom();
       } catch {
-        // The next storage event or visibility change retries the refresh.
+        // The next realtime event or poll retries a temporarily unavailable connection.
+      } finally {
+        refreshing = false;
+        if (refreshQueued) {
+          refreshQueued = false;
+          refreshActiveView();
+        }
       }
     }
 
@@ -2833,41 +2775,35 @@
       if (studentLink) {
         await openStudent();
         window.addEventListener('popstate', () => {
-          if (student.activity?.status === 'active') { readLocation(); renderStudent(); }
+          if (student.activity?.status === 'active') {
+            rememberStudent({ hash: location.hash });
+            readLocation();
+            renderStudent();
+          }
         });
-        const fitKeyboard = () => {
-          document.documentElement.style.setProperty('--visual-height', `${window.visualViewport.height}px`);
-          const target = document.activeElement;
-          if (target?.matches('input:not([type="hidden"]),textarea') && target.getBoundingClientRect().bottom > window.visualViewport.height - 48) target.scrollIntoView({ block: 'nearest' });
-        };
-        if (window.visualViewport) window.visualViewport.addEventListener('resize', fitKeyboard);
       } else {
+        const lastRoom = localStorage.getItem(lastStudentRoomKey);
+        if (!readSession(teacherSessionKey) && /^[a-f0-9]{32}$/.test(lastRoom || '') && !url.searchParams.has('teacher')) {
+          location.replace(activityUrl({ join_key: lastRoom }));
+          return;
+        }
         renderLanding();
+        try {
+          if (!await resumeTeacher()) renderLanding();
+        } catch (error) {
+          showToast(displayError(error));
+        }
       }
       window.addEventListener('storage', (event) => {
-        if (event.key === activeDataKey) refreshActiveView();
+        if (event.key === teacherSessionKey) refreshActiveView();
       });
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') refreshActiveView();
       });
-      window.addEventListener('pagehide', () => {
-        if (!studentLink) {
-          closeActiveRoom(teacher.room);
-          return;
-        }
-        const { activity, participant } = student;
-        clearTimeout(autosave);
-        if (!activity || activity.studentCopy || !participant) return;
-        updateLocalData((rows) => {
-          rows.participants = rows.participants.filter((row) => row.id !== participant.id || row.activity_id !== activity.id || row.imported);
-          const room = rows.activities.find((entry) => entry.id === activity.id);
-          if (room) room.presentation_order = eligiblePresentationOrder(room, rows.participants);
-        }, activeDataKey);
-      });
       window.addEventListener('pageshow', (event) => {
         if (event.persisted) location.reload();
       });
-      setInterval(refreshActiveView, 3500);
+      setInterval(refreshActiveView, 3000);
     }
 
     start().catch((error) => statusView('화면을 여는 중 문제가 생겼어요', displayError(error)));
