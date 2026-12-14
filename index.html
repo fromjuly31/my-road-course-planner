@@ -171,7 +171,12 @@
     .roster-volunteers h3 { color: var(--green-dark); }
     .roster-volunteers .item { background: #edf4e6; border-color: #c9dbc1; }
     .qr-panel { display: grid; justify-items: center; gap: 8px; text-align: center; }
-    .qr-image { width: min(100%, 220px, 33vh); height: auto; aspect-ratio: 1; image-rendering: pixelated; border-radius: 10px; }
+    .qr-panel .small { max-width: 33ch; }
+    .qr-image {
+      width: min(100%, 310px, 45vh);
+      width: round(down, min(100%, 310px, 45vh), var(--qr-step));
+      height: auto; aspect-ratio: 1; image-rendering: pixelated; border-radius: 10px;
+    }
     .stack.paged, .stage.paged { display: flex; flex-direction: column; height: 100%; min-height: 0; }
     .paged > * { flex: none; }
     .paged > .page-items { flex: 1 1 0; min-height: 0; min-width: 0; align-content: start; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #cbd7c4 transparent; }
@@ -338,7 +343,10 @@
     .guide-section ul { display: grid; gap: 4px; margin: 0; padding-inline-start: 18px; }
     .guide-section .guide-question + .guide-question { padding-top: 8px; border-top: 1px solid var(--line); }
     dialog[data-layout="projected"] { width: min(96vw, 860px); text-align: center; }
-    dialog[data-layout="projected"] .qr-image { width: min(60vh, 72vw, 540px); }
+    dialog[data-layout="projected"] .qr-image {
+      width: min(60vh, 72vw, 540px);
+      width: round(down, min(60vh, 72vw, 540px), var(--qr-step));
+    }
     dialog:is([data-layout="drawing"], [data-layout="presentation"]) {
       width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0;
       padding: clamp(12px, 2.4vw, 36px); border: 0; border-radius: 0; overflow: hidden;
@@ -511,7 +519,10 @@
       .room { grid-template-rows: auto auto; height: auto; }
       .room > .paged { height: clamp(270px, 48dvh, 420px); }
       .template-default { grid-template-columns: minmax(0, 1fr); }
-      .qr-image { width: min(100%, 175px, 24dvh); }
+      .qr-image {
+        width: min(100%, 250px, 44dvh);
+        width: round(down, min(100%, 250px, 44dvh), var(--qr-step));
+      }
       .teacher-header .brand-caption { display: none; }
       body[data-role="student"] dialog { margin: auto 0 0; width: 100%; border-end-start-radius: 0; border-end-end-radius: 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
       body[data-role="student"] dialog:has(.course-guide, .student-result-dialog) { max-width: 100%; }
@@ -1146,8 +1157,9 @@
           participant.version++;
           participant.present = Boolean(draft.present && activity.allow_presentation);
           participant.submitted_at = new Date().toISOString();
+          activity.presentation_order = eligiblePresentationOrder(activity, rows.participants);
         }
-        return participant;
+        return { ...participant, presentation_rank: (activity.presentation_order || []).indexOf(participant.id) + 1 };
       });
     }
 
@@ -1186,16 +1198,13 @@
       return readLocalData(room.status === 'active' ? activeDataKey : localDataKey).participants.filter((row) => row.activity_id === room.id);
     }
 
-    async function refreshRoom() {
+    function refreshRoom() {
       if (!teacher.room || !['activity', 'archive-room'].includes(teacher.tab)) return;
-      const id = teacher.room.id;
-      const [roster, room] = await Promise.all([
-        loadRoster(),
-        readLocalData(teacher.room.status === 'active' ? activeDataKey : localDataKey).activities.find((row) => row.id === id),
-      ]);
-      if (teacher.room?.id !== id || !['activity', 'archive-room'].includes(teacher.tab)) return;
-      teacher.students = roster;
-      if (room) teacher.room = room;
+      const data = readLocalData(teacher.room.status === 'active' ? activeDataKey : localDataKey);
+      const room = data.activities.find((entry) => entry.id === teacher.room.id);
+      if (!room) return;
+      teacher.room = room;
+      teacher.students = data.participants.filter((row) => row.activity_id === room.id);
       renderRoster();
     }
 
@@ -1215,6 +1224,9 @@
       app.innerHTML = `<div class="teacher${live ? ' teacher-live' : ''}"><header class="teacher-header">${brand(true)}<div class="inline"><span class="chip lavender">이 브라우저에 저장</span>${button('메인 화면', 'leave-teacher', { className: 'quiet', glyph: 'left' })}</div></header>
         ${live ? '' : `<nav class="teacher-nav" aria-label="설정 메뉴">${tabs.map(([id, label, glyph]) => button(label, 'teacher-tab', { glyph, data: id, attrs: current(active === id) })).join('')}</nav>`}
         <main class="desk">${header}<div class="desk-body">${content}</div></main>${siteCredit()}</div>`;
+      if (live || teacher.tab === 'archive-room') {
+        rosterViews.set(app.querySelector('#room-roster'), rosterMarkup());
+      }
     }
 
     function resolveTemplate(id) {
@@ -1435,12 +1447,13 @@
           const qr = qrcode(0, link.length > 1800 ? 'L' : 'M');
           qr.addData(link, 'Byte');
           qr.make();
-          qrCache.set(link, qr.createDataURL(7, 28));
+          qrCache.set(link, { source: qr.createDataURL(7, 28), gridSize: qr.getModuleCount() + 8 });
         } catch {
           return '<p class="small">참여 링크를 복사해 학생에게 전달해 주세요.</p>';
         }
       }
-      return `<img class="qr-image" src="${qrCache.get(link)}" alt="${esc(activity.title)} 학생 참여 QR 코드">`;
+      const { source, gridSize } = qrCache.get(link);
+      return `<img class="qr-image" src="${source}" alt="${esc(activity.title)} 학생 참여 QR 코드" style="--qr-step:${gridSize}px">`;
     }
 
     async function openRoom(room, roster) {
@@ -1453,20 +1466,35 @@
 
     let drawInProgress = false;
     const presentationCandidates = (students) => students.filter((row) => row.submission && row.present);
+    const rosterViews = new WeakMap();
+
+    function eligiblePresentationOrder(room, students) {
+      const eligible = new Set(presentationCandidates(students).filter((row) => row.activity_id === room.id).map((row) => row.id));
+      return (room.presentation_order || []).filter((id) => eligible.has(id));
+    }
 
     function renderRoster() {
       const target = document.querySelector('#room-roster');
       if (!target) return;
+      const markup = rosterMarkup();
+      if (rosterViews.get(target) === markup) return;
+      rosterViews.set(target, markup);
       const scrollTop = target.querySelector('.roster-groups').scrollTop;
-      target.innerHTML = rosterMarkup();
+      const focused = target.contains(document.activeElement) ? document.activeElement.closest('[data-action]') : null;
+      target.innerHTML = markup;
+      if (focused) {
+        const match = [...target.querySelectorAll('[data-action]')].find((node) =>
+          node.dataset.action === focused.dataset.action && node.dataset.value === focused.dataset.value);
+        match?.focus({ preventScroll: true });
+      }
       target.querySelector('.roster-groups').scrollTop = scrollTop;
     }
 
-    function rosterGroup(title, rows, emptyText, glyph = '') {
+    function rosterGroup(title, rows, emptyText, glyph = '', ranks = new Map()) {
       return `<section class="roster-group${glyph ? ' roster-volunteers' : ''}" aria-label="${title}">
         <h3>${glyph ? icon(glyph) : ''}${title} <span class="small">${rows.length}명</span></h3>
         ${rows.length ? `<div class="list">${rows.map((row) => `<div class="item"><div class="item-text"><strong class="clip">${esc(row.nickname)}</strong>
-          ${row.submission ? `<span class="small">제출 ${esc(row.version)}차</span>` : ''}</div>
+          ${row.submission ? `<span class="small">제출 ${esc(row.version)}차${ranks.has(row.id) ? ` · 발표 ${ranks.get(row.id)}번째` : ''}</span>` : ''}</div>
           ${row.submission ? button('응답 보기', 'view-response', { data: row.id }) : ''}</div>`).join('')}</div>` : `<p class="small">${emptyText}</p>`}
       </section>`;
     }
@@ -1479,15 +1507,14 @@
       const completed = finished.filter((row) => !row.present);
       const inProgress = students.filter((row) => !row.submission);
       const active = room.status === 'active';
-      const presenters = room.presentation_order || [];
-      const hasPresentation = finished.some((row) => presenters.includes(row.id));
+      const ranks = new Map(eligiblePresentationOrder(room, students).map((id, index) => [id, index + 1]));
       return `<div class="summary">${[['참여', students.length], ['제출', finished.length], ['발표 희망', candidates.length]].map(([label, value]) => `<div class="metric"><span class="small">${label}</span><strong>${value}</strong></div>`).join('')}</div>
         <div class="inline spread"><h2>참여 학생</h2><div class="inline">
         ${active ? button('학생 Excel 가져오기', 'import-results', { glyph: 'archive' }) : ''}
         ${active && room.allow_presentation ? button('발표자 추첨', 'draw-form', { glyph: 'star', attrs: disabled(!candidates.length || drawInProgress) }) : ''}
-        ${hasPresentation ? button('발표 보기', 'present', { glyph: 'screen', attrs: disabled(drawInProgress) }) : ''}</div></div>
+        ${ranks.size ? button('발표 보기', 'present', { glyph: 'screen', attrs: disabled(drawInProgress) }) : ''}</div></div>
         <div class="roster-groups page-items">
-          ${room.allow_presentation || candidates.length ? rosterGroup('발표 희망', candidates, '아직 발표를 희망한 학생이 없어요.', 'hand-raise') : ''}
+          ${room.allow_presentation || candidates.length ? rosterGroup('발표 희망', candidates, '아직 발표를 희망한 학생이 없어요.', 'hand-raise', ranks) : ''}
           ${rosterGroup('제출 완료', completed, '발표 희망 외 제출이 아직 없어요.')}
           ${inProgress.length ? rosterGroup('선택 중', inProgress) : ''}
         </div>`;
@@ -1500,10 +1527,10 @@
       const activeActions = button('내보내기', 'export-results', { className: 'primary', glyph: 'archive' })
         + button('종료하기', 'end-form', { className: 'danger' });
       const header = teacherHeader(room.title, active ? '수업 진행 중' : '저장한 수업', active ? activeActions : button('결과 목록', 'teacher-tab', { data: 'archives', glyph: 'left' }));
-      const qrPanel = active ? `<section class="panel qr-panel"><h2>학생 참여 QR</h2>${qrImage(room)}
-        <div class="inline">${button('QR 확대', 'enlarge-qr')}${button('링크 복사', 'copy-link', { glyph: 'copy' })}</div>
+      const qrPanel = active ? `<section class="panel qr-panel"><h2>${shareable ? '학생 참여 QR' : '학생 화면'}</h2>
+        ${shareable ? `${qrImage(room)}<div class="inline">${button('QR 확대', 'enlarge-qr')}${button('링크 복사', 'copy-link', { glyph: 'copy' })}</div>` : ''}
         <a class="button" href="${esc(activityUrl(room))}" target="_blank" rel="noopener">${shareable ? '학생 화면 열기 ↗' : '같은 브라우저에서 학생 화면 열기 ↗'}</a>
-        ${shareable ? '<p class="small">다른 기기에서 제출한 학생은 Excel 파일을 전달해 주세요.</p>' : ''}
+        <p class="small">${shareable ? '다른 기기에서 참여한 학생에게 제출용 Excel을 받아 ‘학생 Excel 가져오기’로 모으세요.' : '편제표 사본은 같은 브라우저에서 열 수 있어요. 여러 기기에 참여 QR을 공유하려면 수업 기본값에서 학교 기본 편제표를 선택하세요.'}</p>
         </section>` : `<section class="panel stack"><h2>수업 기록</h2><p class="small">${esc(room.curriculum.title)}</p><p class="small">${dateText(room.ended_at)} 종료</p>${button('Excel 내려받기', 'export-results', { className: 'primary' })}${button('학생 Excel 가져오기', 'import-results', { glyph: 'archive' })}${button('저장 자료 삭제', 'delete-archive', { className: 'danger', data: room.id })}</section>`;
       return [header, `<div class="room">${qrPanel}<section class="panel stack paged" id="room-roster">${rosterMarkup()}</section></div>`];
     }
@@ -1560,6 +1587,7 @@
     }
 
     function drawForm(count = 1) {
+      refreshRoom();
       const total = presentationCandidates(teacher.students).length;
       if (!total) {
         showDialog('발표자 추첨', '<p class="small">아직 발표를 희망한 학생이 없어요.</p>');
@@ -1570,7 +1598,7 @@
       dialog.querySelector('[name="count"]').focus();
     }
 
-    async function selectPresenters(roomId, count) {
+    function selectPresenters(roomId, count) {
       return updateLocalData((data) => {
         const room = data.activities.find((item) => item.id === roomId && item.status === 'active' && item.allow_presentation);
         if (!room) throw new Error('activity_unavailable');
@@ -1581,7 +1609,6 @@
           [choices[i], choices[j]] = [choices[j], choices[i]];
         }
         room.presentation_order = choices.slice(0, count);
-        return room.presentation_order;
       }, activeDataKey);
     }
 
@@ -1600,24 +1627,14 @@
       </div>`, 'drawing');
       const stage = dialog.querySelector('.draw-stage');
       const spin = stage.querySelector('.draw-carousel').getAnimations()[0];
-      let order;
       try {
-        [order] = await Promise.all([selectPresenters(room.id, count), spin?.finished.catch(() => {})]);
-        if (teacher.room?.id !== room.id || teacher.room.status !== 'active') return;
-        teacher.room.presentation_order = order;
-        const latest = loadRoster(room);
-        if (teacher.room?.id !== room.id || teacher.room.status !== 'active') return;
-        if (latest) teacher.students = latest;
-        teacher.room.presentation_order = order;
-        if (dialog.open && stage.isConnected) {
-          if (!order.every((id) => teacher.students.some((row) => row.id === id && row.submission))) {
-            dialog.close();
-            throw new Error('추첨 결과를 저장했어요. 학생 제출을 불러오는 대로 발표 보기에서 확인할 수 있어요.');
-          }
-          showPresentation();
-        }
+        if (spin) await spin.finished.catch(() => {});
+        if (teacher.room?.id !== room.id || teacher.room.status !== 'active' || !dialog.open || !stage.isConnected) return;
+        selectPresenters(room.id, count);
+        refreshRoom();
+        showPresentation();
       } catch (error) {
-        if (!order && dialog.open && stage.isConnected) {
+        if (dialog.open && stage.isConnected) {
           drawForm(count);
           setError(dialog, displayError(error));
         } else throw error;
@@ -1658,10 +1675,9 @@
 
     function showPresentation() {
       const room = teacher.room;
-      const submissions = new Map(teacher.students.filter((row) => row.submission).map((row) => [row.id, row]));
-      const presenters = (room.presentation_order || []).flatMap((id) => {
+      const submissions = new Map(presentationCandidates(teacher.students).map((row) => [row.id, row]));
+      const presenters = eligiblePresentationOrder(room, teacher.students).map((id) => {
         const row = submissions.get(id);
-        if (!row) return [];
         const career = personCareer(room, row.submission);
         const matchFor = subjectMatcher(feedbackFor(room, row.submission), career);
         const courses = schoolYears.map(() => []);
@@ -1673,10 +1689,10 @@
         for (const semester of courses) {
           semester.sort((a, b) => a.category - b.category || presentationMatchOrder[a.match] - presentationMatchOrder[b.match]);
         }
-        return [{
+        return {
           name: row.nickname, career: [...new Set([career.career, career.department].filter(Boolean))].join(' · '),
-          courses, explanation: row.submission.reflection || '',
-        }];
+          courses, reason: career.reason || '', reflection: row.submission.reflection || '',
+        };
       });
       if (!presenters.length) throw new Error('발표할 학생의 제출을 찾을 수 없어요.');
       const fullscreen = document.fullscreenEnabled ? button('전체화면', 'presentation-fullscreen', { glyph: 'screen', attrs: 'aria-pressed="false"' }) : '';
@@ -1688,14 +1704,14 @@
         </nav>${fullscreen}`;
       showDialog('선택과목 발표', `<div class="presentation-body" tabindex="0" role="region" aria-label="학기별 과목">
         <div class="presentation-board"></div>
-        <section class="presentation-note" hidden><h3>나만의 과목 선택 설명</h3><p></p></section>
+        <section class="presentation-note" data-presentation-note="reason" hidden><h3>${room.mode === 'mission' ? '미션 안내' : '진로 선택 이유'}</h3><p></p></section>
+        <section class="presentation-note" data-presentation-note="reflection" hidden><h3>한 줄 소감</h3><p></p></section>
       </div>`, 'presentation', navigation);
       const screen = dialog.querySelector('.presentation-screen');
       const name = screen.querySelector('.presentation-name');
       const careerLine = screen.querySelector('.presentation-career');
       const board = screen.querySelector('.presentation-board');
-      const note = screen.querySelector('.presentation-note');
-      const noteText = note.querySelector('p');
+      const notes = screen.querySelectorAll('[data-presentation-note]');
       const include = screen.querySelector('[data-presentation-required]');
       const previous = screen.querySelector('[data-presentation-direction="-1"]');
       const next = screen.querySelector('[data-presentation-direction="1"]');
@@ -1711,8 +1727,11 @@
         previous.disabled = current === 0;
         next.disabled = current === presenters.length - 1;
         board.innerHTML = presentationBoard(presenter.courses, include.checked, expanded);
-        note.hidden = !presenter.explanation;
-        noteText.textContent = presenter.explanation;
+        for (const note of notes) {
+          const value = presenter[note.dataset.presentationNote];
+          note.hidden = !value;
+          note.querySelector('p').textContent = value;
+        }
       }
 
       const openSemesters = () => new Set([...board.querySelectorAll('details[open]')].map((panel) => Number(panel.dataset.semester)));
@@ -1732,7 +1751,9 @@
         event.preventDefault();
         move(event.key === 'ArrowLeft' ? -1 : 1);
       });
-      render(new Set([0, 1]));
+      const firstElective = presenters[0].courses.findIndex((term) => term.some((course) => !course.required));
+      const firstYear = Math.floor(Math.max(0, firstElective) / 2) * 2;
+      render(new Set([firstYear, firstYear + 1]));
     }
 
     function togglePresentationFullscreen() {
@@ -1814,11 +1835,13 @@
     }
 
     function studentDownloadButtons() {
-      return `<div class="student-downloads">${button('Excel 내려받기', 'export-student-result')}${button('결과지 이미지 저장', 'export-student-image', { className: 'primary' })}</div>`;
+      const separateDevice = student.activity.studentCopy;
+      return `<div class="student-downloads">${button(separateDevice ? '제출용 Excel 받기' : 'Excel 내려받기', 'export-student-result', { className: separateDevice ? 'primary' : '' })}${button('결과지 이미지 저장', 'export-student-image', { className: separateDevice ? '' : 'primary' })}</div>`;
     }
 
     function importResultsForm() {
       showDialog('학생 Excel 가져오기', `<form class="stack" data-form="import-results">
+        <p class="small">학생이 내려받은 제출용 Excel 파일을 여러 개 선택하면 응답과 발표 희망이 함께 반영돼요.</p>
         <label class="field">학생 결과 Excel 원본<input class="input" type="file" name="files" accept=".xlsx" multiple required></label>
         ${notice()}<div class="dialog-footer">${submitButton('가져오기')}</div></form>`);
     }
@@ -1878,9 +1901,10 @@
           }
           changed++;
         }
+        target.presentation_order = eligiblePresentationOrder(target, local.participants);
         return changed;
       }, room.status === 'active' ? activeDataKey : localDataKey);
-      await refreshRoom();
+      refreshRoom();
       dialog.close();
       const skipped = imported.length - saved;
       const messages = [`${saved}건 저장`, skipped ? `이미 저장된 제출 ${skipped}건` : '', failures.length ? `가져오지 못한 파일 ${failures.length}개` : ''];
@@ -1949,7 +1973,7 @@
     function joinStage() {
       return [`<form class="stage stage-join" id="join-form" data-form="join" novalidate>${roadArt()}<div class="stage-title"><h1>나만의 길을 열어요!</h1><p class="small">수업에 사용할 닉네임을 정해요.</p></div>
         <label class="field">닉네임<input class="input" name="nickname" required minlength="2" maxlength="20" placeholder="실명 대신 닉네임" autocomplete="off" enterkeyhint="go"></label>
-        <p class="small">응답은 수업에 사용돼요. 수업이 끝나면 선생님이 결과 저장 여부를 정해요.</p>${notice()}</form>`,
+        <p class="small">${student.activity.studentCopy ? '과목을 고른 뒤 제출용 Excel을 내려받아 선생님께 보내세요.' : '과목을 고르고 제출하면 선생님 화면에 바로 표시돼요.'}</p>${notice()}</form>`,
         '<button class="button primary" type="submit" form="join-form">참여하기</button>'];
     }
 
@@ -2206,9 +2230,11 @@
     function submitStage() {
       if (submissionCurrent()) {
         const rank = student.participant.presentation_rank;
-        const message = student.activity.studentCopy ? 'Excel 파일을 받아 선생님에게 전달해 주세요.' : '화면을 나가기 전에 내 결과를 내려받을 수 있어요.';
-        return [`<section class="stage stage-join">${roadArt()}<div class="stage-title"><h1>과목 선택 결과를 제출했어요!</h1><p class="small">${message}</p></div>
-          ${rank ? `<span class="chip">발표 순서 ${rank}번째</span>` : ''}</section>`,
+        const separateDevice = student.activity.studentCopy;
+        const title = separateDevice ? '과목 선택 결과가 준비됐어요!' : '과목 선택 결과를 제출했어요!';
+        const message = separateDevice ? '제출용 Excel을 받아 선생님께 보내면 결과와 발표 희망이 전달돼요.' : '화면을 나가기 전에 내 결과를 내려받을 수 있어요.';
+        return [`<section class="stage stage-join">${roadArt()}<div class="stage-title"><h1>${title}</h1><p class="small">${message}</p></div>
+          <span class="chip" data-presentation-rank role="status" ${rank ? '' : 'hidden'}>${rank ? `발표 순서 ${rank}번째` : ''}</span></section>`,
           studentDownloadButtons() + stageButton('다시 설계하기', 'redesign', '', 'pencil')];
       }
       return [`<section class="stage stage-join"><span class="result-step-icon">${icon('send')}</span><h1>과목 선택 결과 제출</h1></section>`,
@@ -2230,7 +2256,7 @@
       showDialog('과목 선택 결과 제출', `<form class="student-result-dialog" id="submit-form" data-form="response" novalidate>
         ${presentation || (activity.allow_reflection ? '' : '<p class="small">제출한 결과는 지금 열린 수업에서 확인할 수 있어요.</p>')}
         ${activity.allow_reflection ? `<label class="field"><span>한 줄 소감 <small>선택</small></span><textarea class="input" name="reflection" maxlength="200" rows="2" placeholder="어떤 선택이 가장 기억에 남나요?">${esc(draft.reflection)}</textarea></label>` : ''}
-        ${notice()}${submitButton(`${icon('send')}${participant.submission ? '다시 제출하기' : '제출하기'}`)}</form>`);
+        ${notice()}${submitButton(`${icon('send')}${activity.studentCopy ? '제출 파일 준비' : participant.submission ? '다시 제출하기' : '제출하기'}`)}</form>`);
     }
 
     let saveQueue = Promise.resolve();
@@ -2240,9 +2266,7 @@
       clearTimeout(autosave);
       const snapshot = clone(student.draft);
       const ready = saveQueue.then(async () => {
-        const row = await writeStudentDraft(snapshot, submit, student.participant.draft_version);
-        const rank = student.participant.presentation_rank;
-        student.participant = { ...row, presentation_rank: rank };
+        student.participant = await writeStudentDraft(snapshot, submit, student.participant.draft_version);
       });
       saveQueue = ready.catch(() => {});
       return ready;
@@ -2425,9 +2449,9 @@
       }
     }
 
-    async function refreshStudent() {
+    function refreshStudent() {
       if (!student.activity || student.activity.status !== 'active' || document.visibilityState === 'hidden') return;
-      const room = await readStudentActivity();
+      const room = readStudentActivity();
       if (!room || room.status !== 'active') {
         const previous = student.activity;
         student.activity = room || { ...previous, status: 'closed' };
@@ -2435,13 +2459,17 @@
         return;
       }
       student.activity = room;
-      let rankChanged = false;
-      if (student.participant && student.stage === 4 && student.participant.submission) {
+      if (student.participant?.submission) {
         const rank = (room.presentation_order || []).indexOf(student.participant.id) + 1;
-        rankChanged = (student.participant.presentation_rank || 0) !== rank;
-        student.participant.presentation_rank = rank;
+        if ((student.participant.presentation_rank || 0) !== rank) {
+          student.participant.presentation_rank = rank;
+          const badge = app.querySelector('[data-presentation-rank]');
+          if (badge) {
+            badge.textContent = rank ? `발표 순서 ${rank}번째` : '';
+            badge.hidden = !rank;
+          }
+        }
       }
-      if (rankChanged && !document.activeElement?.matches('input,textarea')) renderStudent();
     }
     // Form and navigation events
     async function withTeacherAccess(entryButton, view) {
@@ -2551,7 +2579,7 @@
       'close-dialog': () => dialog.close(),
       'start-class': (_, node) => withTeacherAccess(node, createActivity),
       'open-settings': (_, node) => enterTeacher('settings', node),
-      'leave-teacher': leaveTeacher,
+      'leave-teacher': () => teacher.room?.status === 'active' ? closeRoomForm() : leaveTeacher(),
       'teacher-tab': (data) => switchTeacher(data),
       'teacher-page': (data) => { pullEditor(); teacher.page = Number(data); renderTeacher(); },
       'edit-template': (data) => editTemplate(data),
@@ -2792,17 +2820,12 @@
       }
     });
 
-    let refreshInProgress = false;
-    async function refreshActiveView() {
-      if (refreshInProgress) return;
-      refreshInProgress = true;
+    function refreshActiveView() {
       try {
-        if (studentLink) await refreshStudent();
-        else if (teacher.room?.status === 'active') await refreshRoom();
+        if (studentLink) refreshStudent();
+        else if (teacher.room?.status === 'active') refreshRoom();
       } catch {
-        // Existing selections remain visible. The next tick retries the connection.
-      } finally {
-        refreshInProgress = false;
+        // The next storage event or visibility change retries the refresh.
       }
     }
 
@@ -2821,9 +2844,11 @@
       } else {
         renderLanding();
       }
-      window.addEventListener('online', refreshActiveView);
       window.addEventListener('storage', (event) => {
         if (event.key === activeDataKey) refreshActiveView();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') refreshActiveView();
       });
       window.addEventListener('pagehide', () => {
         if (!studentLink) {
@@ -2835,6 +2860,8 @@
         if (!activity || activity.studentCopy || !participant) return;
         updateLocalData((rows) => {
           rows.participants = rows.participants.filter((row) => row.id !== participant.id || row.activity_id !== activity.id || row.imported);
+          const room = rows.activities.find((entry) => entry.id === activity.id);
+          if (room) room.presentation_order = eligiblePresentationOrder(room, rows.participants);
         }, activeDataKey);
       });
       window.addEventListener('pageshow', (event) => {
